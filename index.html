@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-iVBDdGbITSj72bvPfY2oNFaRxn0aybddxGfVeC3rcAM='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-TLK/BrAzyN4Fmdxn6Ij779F1aGU2SsjhYds2nJ4flY4='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -136,7 +136,7 @@ body ::selection{background:var(--accent);color:var(--on-accent)}
 .ev h4:first-of-type{border:0;padding-top:0;margin-top:0}
 .er{display:flex;align-items:center;padding:5px 0;gap:2px}
 .er span{flex:1}.er b{margin-right:8px;text-align:right;font-weight:600}
-.q{width:12px;height:12px;border:1px solid var(--line2);font-size:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);font-style:normal;flex:none;cursor:help}
+.q{width:14px;height:14px;border:1px solid var(--line2);font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);font-style:normal;flex:none;cursor:help}
 hr{border:0;border-top:1px solid var(--line);margin:4px 0 8px}
 
 /* charts */
@@ -531,15 +531,10 @@ function stats1(ms,rg){
 /* ---------- svg charts ---------- */
 const ARC='M60 10a50 50 0 1 1 0 100a50 50 0 1 1 0-100';
 // tip: the ring's tooltip (the rings here are ratios to a target, so they explain themselves rather than filter)
-function gauge(segs,text,tip){
-  const col={g:'var(--accent)',r:'var(--error)',a:'var(--warning)',b:'var(--info)',n:'var(--secondary)',v:'var(--success)'};
-  let off=0;
-  const arcs=segs.filter(([f])=>f>0).map(([f,c])=>{f=Math.min(f,1-off);const a=`<path d="${ARC}" style="stroke:${col[c]}" pathLength="100" stroke-dasharray="${(f*100).toFixed(2)} 100" stroke-dashoffset="${(-off*100).toFixed(2)}"/>`;off+=f;return a}).join('');
-  return`<svg class="gauge" viewBox="0 0 120 120">${tip?`<title>${esc(tip)}</title>`:''}<path d="${ARC}" style="stroke:var(--track)"/>${arcs}<text x="60" y="68" text-anchor="middle"${String(text).length>6?' class="sm"':''}>${text}</text></svg>`;
-}
+function gauge(segs,text,tip,cap){return UI.gauge(segs,text,{tip,cap})}
 // same colours as the other apps: progress toward a target fills green. A cap (calories) shows what runs more
 // than 10% over in red; a minimum (protein) just stays full
-const tgtGauge=(v,t,cap,tip)=>{const f=t?v/t:0;return gauge(f<=1?[[f,'v']]:[[1/f,'v'],[1-1/f,cap&&f>1.1?'r':'v']],Math.round(f*100)+'%',tip)};
+const tgtGauge=(v,t,cap,tip,note='of target')=>{const f=t?v/t:0;return gauge(f<=1?[[f,'v']]:[[1/f,'v'],[1-1/f,cap&&f>1.1?'r':'v']],Math.round(f*100)+'%',tip,note)};
 const kcTone=v=>v>settings.kcal*1.1?'red':v>=settings.kcal*.9?'grn':'';
 function smooth(pts){
   let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
@@ -817,7 +812,7 @@ function topCards(st,F,stK){
     ${tgtGauge(pr,settings.protein,0,`${fi(pr)} of ${fi(settings.protein)} g target a day (${pct(pr,settings.protein)})`)}
     ${lr('var(--border)','Bowl base',fi(st.avS('base','p'))+' g','','','Rice, beans, vegetables and seeds')}${lr('var(--border)','Rotation protein',fi(st.avS('prot','p'))+' g','','','The bowl\'s eggs, fish or meat')}${lr('var(--border)','Milk & other',fi(st.avS('milk','p')+st.avS('quick','p'))+' g','','','Milk on the side plus other foods')}</div>${F}</div>
   <div class="card"><div class="bd"><h3>Omega-3</h3><div class="lbl">EPA + DHA, last 7 days</div><div class="big ${e>=EPA_WK?'grn':''}">${fnum(r1(e))} g</div>
-    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${fnum(r1(e))} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`)}
+    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${fnum(r1(e))} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`,'week target')}
     ${lr(st.fish7>=settings.fishTarget?'var(--g)':'var(--border)','Fish meals (7d)',`${st.fish7} / ${settings.fishTarget}`,'','fish:1','Salmon and sardine bowls — click to show only fish bowls')}${lr('var(--border)','Weekly target',EPA_WK+' g')}${lr('var(--border)','Plant ALA / day',fnum(r1(st.av('ala')))+' g')}</div>${F}</div>
   <div class="card"><div class="bd"><h3>Macro split</h3><div class="lbl">% of calories</div><div class="big">${Math.round(st.mac.p*100)} / ${Math.round(st.mac.c*100)} / ${Math.round(st.mac.f*100)}</div>
     <div style="margin-top:22px">${hbar('Protein',`${fi(pr)} g · ${pct(st.mac.p,1)}`,st.mac.p/.5,'var(--accent)',`Protein: ${fi(pr)} g × 4 = ${fi(pr*4)} kcal, ${pct(st.mac.p,1)} of calories (bar full at 50%)`)}
@@ -960,12 +955,17 @@ function render(){
   if(!RL[S.range])S.range='all';   // an old key ('7d','30d','90d') reads as All time
   $('#fKind').value=S.kind;$('#fRange').value=S.range;
   SM=[];const rg=range(),f=view(),st=stats(f,rg),F='';xfBar();   // the date range is shown once, under the filters, like the other apps
-  $('#ctx').textContent=`Statistics for ${S.kind==='all'?'All Meals':S.kind==='bowl'?'Bowls':'Other Foods'} — ${S.sel?fdate(S.sel):RL[S.range]} · ${fdate(st.from)} → ${fdate(st.to)}`;
+  // under the filters, only what they don't show: the dates the numbers cover ("Statistics for All Practices — All
+  // time" repeated the two filters right above it)
+  $('#ctx').textContent=S.sel?fdate(S.sel):`${fdate(st.from)} → ${fdate(st.to)}`;
   const ban=meals.length?'':`<div class="card ban"><div><h2 style="margin:0 0 4px">No meals logged yet</h2><div class="mu" style="font-size:12px">Open Cook mode for today's bowl, log one directly, or load sample data to explore.</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" data-act="cook">&#9654; Cook today's bowl</button><button class="btn" data-act="addbowl">Log bowl</button><button class="btn" data-act="demo">Load sample</button></div></div>`;
   // the same order as every app: Today, Up next, (filters), four numbers, calendar + what stands out, trends,
   // breakdowns, more (the week's rotation, body weight), Log
   UI.paint($('#top'),ban+heroToday()+nextCard(),{now:true});
+  // no meals yet: the welcome card and the week's plan, not a page of zeros under filters (UI.firstRun)
+  UI.firstRun(!meals.length);
+  if(!meals.length){UI.paint($('#app'),`<div class="grid">${planHTML()}</div>`);publish();return}
   UI.paint($('#app'),topCards(st,F,stats(view(true,'kind milk'),rg))+`<div class="grid gm">${calendarHTML()}${coverageHTML(st)}</div>`+chartsHTML(st,F,S.sel?stats(view(true,'day'),range(null)):st,stats(view(true,'prot fish'),rg))+`<div class="grid">${planHTML()}</div>`+weightHTML()+`<div class="card">${tableHTML(f)}</div>`);
   publish();
 }
