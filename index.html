@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-Yu9iv/Iqmnq/CTvbFPt/UPj/z8YJ7DMBIw9CVKOK3Pw='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-TLK/BrAzyN4Fmdxn6Ij779F1aGU2SsjhYds2nJ4flY4='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -531,10 +531,10 @@ function stats1(ms,rg){
 /* ---------- svg charts ---------- */
 const ARC='M60 10a50 50 0 1 1 0 100a50 50 0 1 1 0-100';
 // tip: the ring's tooltip (the rings here are ratios to a target, so they explain themselves rather than filter)
-function gauge(segs,text,tip){return UI.gauge(segs,text,{tip})}
+function gauge(segs,text,tip,cap){return UI.gauge(segs,text,{tip,cap})}
 // same colours as the other apps: progress toward a target fills green. A cap (calories) shows what runs more
 // than 10% over in red; a minimum (protein) just stays full
-const tgtGauge=(v,t,cap,tip)=>{const f=t?v/t:0;return gauge(f<=1?[[f,'v']]:[[1/f,'v'],[1-1/f,cap&&f>1.1?'r':'v']],Math.round(f*100)+'%',tip)};
+const tgtGauge=(v,t,cap,tip,note='of target')=>{const f=t?v/t:0;return gauge(f<=1?[[f,'v']]:[[1/f,'v'],[1-1/f,cap&&f>1.1?'r':'v']],Math.round(f*100)+'%',tip,note)};
 const kcTone=v=>v>settings.kcal*1.1?'red':v>=settings.kcal*.9?'grn':'';
 function smooth(pts){
   let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
@@ -812,7 +812,7 @@ function topCards(st,F,stK){
     ${tgtGauge(pr,settings.protein,0,`${fi(pr)} of ${fi(settings.protein)} g target a day (${pct(pr,settings.protein)})`)}
     ${lr('var(--border)','Bowl base',fi(st.avS('base','p'))+' g','','','Rice, beans, vegetables and seeds')}${lr('var(--border)','Rotation protein',fi(st.avS('prot','p'))+' g','','','The bowl\'s eggs, fish or meat')}${lr('var(--border)','Milk & other',fi(st.avS('milk','p')+st.avS('quick','p'))+' g','','','Milk on the side plus other foods')}</div>${F}</div>
   <div class="card"><div class="bd"><h3>Omega-3</h3><div class="lbl">EPA + DHA, last 7 days</div><div class="big ${e>=EPA_WK?'grn':''}">${fnum(r1(e))} g</div>
-    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${fnum(r1(e))} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`)}
+    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${fnum(r1(e))} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`,'week target')}
     ${lr(st.fish7>=settings.fishTarget?'var(--g)':'var(--border)','Fish meals (7d)',`${st.fish7} / ${settings.fishTarget}`,'','fish:1','Salmon and sardine bowls — click to show only fish bowls')}${lr('var(--border)','Weekly target',EPA_WK+' g')}${lr('var(--border)','Plant ALA / day',fnum(r1(st.av('ala')))+' g')}</div>${F}</div>
   <div class="card"><div class="bd"><h3>Macro split</h3><div class="lbl">% of calories</div><div class="big">${Math.round(st.mac.p*100)} / ${Math.round(st.mac.c*100)} / ${Math.round(st.mac.f*100)}</div>
     <div style="margin-top:22px">${hbar('Protein',`${fi(pr)} g · ${pct(st.mac.p,1)}`,st.mac.p/.5,'var(--accent)',`Protein: ${fi(pr)} g × 4 = ${fi(pr*4)} kcal, ${pct(st.mac.p,1)} of calories (bar full at 50%)`)}
