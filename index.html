@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-iVBDdGbITSj72bvPfY2oNFaRxn0aybddxGfVeC3rcAM='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-YbHbKw5QLtZKxm89FxkfvpZn8o6cMwywcFV8qzmruqk='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -136,7 +136,7 @@ body ::selection{background:var(--accent);color:var(--on-accent)}
 .ev h4:first-of-type{border:0;padding-top:0;margin-top:0}
 .er{display:flex;align-items:center;padding:5px 0;gap:2px}
 .er span{flex:1}.er b{margin-right:8px;text-align:right;font-weight:600}
-.q{width:12px;height:12px;border:1px solid var(--line2);font-size:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);font-style:normal;flex:none;cursor:help}
+.q{width:14px;height:14px;border:1px solid var(--line2);font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);font-style:normal;flex:none;cursor:help}
 hr{border:0;border-top:1px solid var(--line);margin:4px 0 8px}
 
 /* charts */
@@ -531,12 +531,7 @@ function stats1(ms,rg){
 /* ---------- svg charts ---------- */
 const ARC='M60 10a50 50 0 1 1 0 100a50 50 0 1 1 0-100';
 // tip: the ring's tooltip (the rings here are ratios to a target, so they explain themselves rather than filter)
-function gauge(segs,text,tip){
-  const col={g:'var(--accent)',r:'var(--error)',a:'var(--warning)',b:'var(--info)',n:'var(--secondary)',v:'var(--success)'};
-  let off=0;
-  const arcs=segs.filter(([f])=>f>0).map(([f,c])=>{f=Math.min(f,1-off);const a=`<path d="${ARC}" style="stroke:${col[c]}" pathLength="100" stroke-dasharray="${(f*100).toFixed(2)} 100" stroke-dashoffset="${(-off*100).toFixed(2)}"/>`;off+=f;return a}).join('');
-  return`<svg class="gauge" viewBox="0 0 120 120">${tip?`<title>${esc(tip)}</title>`:''}<path d="${ARC}" style="stroke:var(--track)"/>${arcs}<text x="60" y="68" text-anchor="middle"${String(text).length>6?' class="sm"':''}>${text}</text></svg>`;
-}
+function gauge(segs,text,tip){return UI.gauge(segs,text,{tip})}
 // same colours as the other apps: progress toward a target fills green. A cap (calories) shows what runs more
 // than 10% over in red; a minimum (protein) just stays full
 const tgtGauge=(v,t,cap,tip)=>{const f=t?v/t:0;return gauge(f<=1?[[f,'v']]:[[1/f,'v'],[1-1/f,cap&&f>1.1?'r':'v']],Math.round(f*100)+'%',tip)};
