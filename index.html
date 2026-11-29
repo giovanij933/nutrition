@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-TLK/BrAzyN4Fmdxn6Ij779F1aGU2SsjhYds2nJ4flY4='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-AcjqpOYfGkc2xUnfhcX1HFewU2I6ufYbzimpLHti0mE='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -718,7 +718,7 @@ function nextMeal(at=new Date()){
     N.sub=N.ok?`Closes the ${fi(N.gap)} g protein gap · ${fi(N.after.kc-kc)} kcal`:`${fi(N.after.p-p)} of ${fi(N.gap)} g protein · all that fits`;
     N.say=`${esc(I.map(nm).join(' and '))}${N.when==='now'?'':' later'} ${N.ok?`to close the ${fi(N.gap)} g protein gap`:`for ${fi(N.after.p-p)} of the ${fi(N.gap)} g protein still to go`} — ${nobowl}.`;
   }else if(N.state==='done'){
-    N.title=N.late?'Day done':'Targets met';N.sub=`${fi(kc)} kcal · ${fi(p)} g protein · nothing more needed`;
+    N.title=N.late?'Day done':'Targets met';N.sub=`${fi(kc)} of ${fi(tg)} kcal · ${fi(p)} of ${fi(tp)} g protein`;
     N.say=`Targets met${night?' for the day':''}: ${fi(kc)} kcal (${pct(kc,tg)} of ${fi(tg)}) and ${fi(p)} g protein of ${fi(tp)} g. ${N.late?'The day is done.':'Nothing more needed today.'}`;
   }else if(N.state==='over'){
     N.title=`Over ${night?'the day':'today'}'s calories`;N.sub=`${fi(kc-tg)} kcal over · ${N.gap>=G?fi(N.gap)+' g protein short':'protein done ✓'}`;
@@ -767,7 +767,10 @@ function nextCard(){
   // the day's food on target (calories and protein): light rises from this card (UI.bloom, ARCHITECTURE.md 2m)
   if(NXD===false&&N.done)setTimeout(()=>window.UI?.bloom?.(document.querySelector('.card.ui-nx')),400);NXD=!!N.done;
   const bowl=N.items[0]?.kind==='bowl';
-  return UI.upNext({app:'nutrition',extra:`<div class="nxf"><span>${nextAfter(N)||N.say}</span><span class="nxb">${bowl?'<button class="btn" data-act="nxcook" data-v="0">Cook</button>':''}<button class="btn" data-act="next">Why this?</button></span></div>`});
+  // under the row: what the day looks like after the suggestion, else what the row can't say; nothing when the targets
+  // are met (the row says it, and the line under it said it again). Why this? only when there's a suggestion to explain
+  const foot=nextAfter(N)||(N.done?'':N.say),why=N.items.length?'<button class="btn" data-act="next">Why this?</button>':'';
+  return UI.upNext({app:'nutrition',extra:foot||bowl||why?`<div class="nxf"><span>${foot}</span><span class="nxb">${bowl?'<button class="btn" data-act="nxcook" data-v="0" data-twin="cook">Cook</button>':''}${why}</span></div>`:''});
 }
 // the 'next' action (TODAY's plan card starts here): the same suggestion as a sheet, with how it was picked
 function nextForm(){
@@ -839,10 +842,13 @@ function weekRev(){
     const top={};T.forEach(m=>{const n=name(m);top[n]=(top[n]||0)+1});const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,4);
     const miss=ks.filter(k=>k<=today()&&!D[k]),good=[],look=[],q=['What is my one focus for next week?'];
     if(R.ok)good.push(`${pl(R.ok,'day')} on my calorie target.`);
-    if(pHit.length)good.push(`Protein target met on ${pl(pHit.length,'day')}: <b>${n0(ap)} g</b> a day against ${n0(pT)} g.`);
+    // protein goes under what went well only when the target was met on most logged days: "met on 1 day: 121 g a day
+    // against 160 g" sat there while 5 of 6 days were short
+    const pMost=pHit.length*2>=L.length;
+    if(pHit.length&&pMost)good.push(`Protein target met on ${pHit.length} of ${pl(L.length,'logged day')}: <b>${n0(ap)} g</b> a day against ${n0(pT)} g.`);
     if(fish>=2)good.push(`${fish} fish meals: enough for the week's omega-3.`);
     if(over.length)look.push(`Over my calorie target on ${and(over.map(wd))}.`);
-    if(pHit.length<L.length)look.push(`Short of protein on ${pl(L.length-pHit.length,'day')}.`);
+    if(pHit.length<L.length)look.push(pMost?`Short of protein on ${pl(L.length-pHit.length,'day')}.`:`Short of protein on ${L.length-pHit.length} of ${pl(L.length,'logged day')}: <b>${n0(ap)} g</b> a day against ${n0(pT)} g.`);
     if(fish<2)look.push(`${fish?'Only one fish meal':'No fish meals'}; two a week keeps omega-3 up.`);
     if(miss.length&&miss.length<7)look.push(`Nothing logged on ${and(miss.map(wd))}.`);
     if(over.length)q.push(`What happened on ${wd(over[0])}, and what would I change?`);
