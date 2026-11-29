@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-AcjqpOYfGkc2xUnfhcX1HFewU2I6ufYbzimpLHti0mE='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-KpOO++J3SNTA7zIXRk/eISIa10gYY4115ciNTS6Vkyk='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -449,6 +449,8 @@ const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.
 const I={
   info:`<svg ${SV}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
   note:`<svg ${SV}><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>`};
+// ▶ Cook is the main button, the Today card's too: the header's steps aside while the card's is on screen (ui.js
+// heroCta), so the first screen has one. + Bowl and + Food are everyday buttons (on a phone, in the ··· menu)
 $('#barBtns').innerHTML=`<button class="btn go" data-act="cook">&#9654; Cook</button><button class="btn" data-act="addbowl">+ Bowl</button><button class="btn" data-act="quick">+ Food</button><button class="btn" data-act="review" data-more>Review</button><button class="btn" data-act="grocery" data-more>Grocery</button><button class="btn" data-act="data" data-more>Settings</button>`;
 
 /* ---------- nutrition math ---------- */
@@ -759,18 +761,17 @@ function logNext(i){
   UI.undo(`${x.kind==='bowl'?bn(x.protein):y.name+(x.n>1?' ×'+x.n:'')} logged`,()=>{add.forEach(a=>{const j=meals.findIndex(m=>m.id===a.id);if(j>=0)meals.splice(j,1)});save();render()});
 }
 // the next meal is Up next, the same card under Today in every app (UI.upNext): the plan's row (its Log it logs the
-// first suggestion, like TODAY's), then what the day looks like after it, Cook for a bowl, and Why this? (the full
-// suggestion, every item and how it was picked)
+// first suggestion, like TODAY's), then what the day looks like after it and Why this? (the full suggestion, every item
+// and how it was picked). The Today card's ▶ Cook cooks the bowl it suggests
 function nextCard(){
   if(!meals.length)return'';   // an empty device has the banner's first steps instead
   const N=NX=nextMeal();
   // the day's food on target (calories and protein): light rises from this card (UI.bloom, ARCHITECTURE.md 2m)
   if(NXD===false&&N.done)setTimeout(()=>window.UI?.bloom?.(document.querySelector('.card.ui-nx')),400);NXD=!!N.done;
-  const bowl=N.items[0]?.kind==='bowl';
   // under the row: what the day looks like after the suggestion, else what the row can't say; nothing when the targets
   // are met (the row says it, and the line under it said it again). Why this? only when there's a suggestion to explain
   const foot=nextAfter(N)||(N.done?'':N.say),why=N.items.length?'<button class="btn" data-act="next">Why this?</button>':'';
-  return UI.upNext({app:'nutrition',extra:foot||bowl||why?`<div class="nxf"><span>${foot}</span><span class="nxb">${bowl?'<button class="btn" data-act="nxcook" data-v="0" data-twin="cook">Cook</button>':''}${why}</span></div>`:''});
+  return UI.upNext({app:'nutrition',extra:foot||why?`<div class="nxf"><span>${foot}</span><span class="nxb">${why}</span></div>`:''});
 }
 // the 'next' action (TODAY's plan card starts here): the same suggestion as a sheet, with how it was picked
 function nextForm(){
@@ -1492,7 +1493,7 @@ document.addEventListener('click',e=>{
     xclr:()=>{if(v==='kind')S.kind='all';else if(v==='day')S.sel=null;else delete S.x[v];S.page=1;render()},
     xall:()=>{S.kind='all';S.x={};S.sel=null;S.page=1;render()},
     pp:()=>{if(S.page>1){S.page--;render()}},pn:()=>{S.page++;render()},   // tableHTML clamps to the last page
-    cook:()=>cookMode(),addbowl:()=>bowlForm(),quick:()=>quickForm(),info:()=>info(id),nmap:()=>nmapForm(),
+    cook:()=>{const x=NX?.items?.[0];if(x?.kind==='bowl')cookMode(x.protein,x);else cookMode()},addbowl:()=>bowlForm(),quick:()=>quickForm(),info:()=>info(id),nmap:()=>nmapForm(),
     edit:()=>{const m=meals.find(x=>x.id===id);m?.kind==='bowl'?bowlForm(m):quickForm(m)},
     savebowl:()=>saveBowl(id),savequick:()=>saveQuick(id),again:()=>logAgain(id),close:closeModal,export:exportCSV,data:dataForm,grocery:()=>groceryForm(),
     // a delete happens at once and can be taken back from the toast (the entry goes back where it was)
@@ -1541,7 +1542,7 @@ function heroToday(){
   const days=x=>x.n?`${x.ok} of ${x.n} day${x.n===1?'':'s'} on target`:'nothing logged';
   return UI.hero({key:'fuel',title:'Today',sub:!T.length?'Nothing logged yet today':kres(kc)==='ok'?'On target ✓':left<0?`${fi(-left)} kcal over`:`${fi(left)} kcal left${pl>0?` · ${fi(pl)} g protein to go`:' · protein done ✓'}`,
     stats:[tile('today','Today',td,`of ${fi(tg)} · ${fi(p)} g protein`),tile('week','Week',wk,days(wk)),tile('month','Month',mo,days(mo)),tile('year','Year',yr,days(yr))],
-    action:{label:'+ Food',act:'quick'},
+    action:{label:'▶ Cook',act:'cook'},
     log:T.map(m=>({at:Date.parse(m.time),tag:m.kind==='bowl'?'Bowl':'Food',text:`${m.kind==='bowl'?(PROT[m.protein]?.n||'Bowl')+(m.servings>1?' ×'+m.servings:''):m.name||'Food'} · ${fi(NM(m).t.kcal)} kcal · ${fi(NM(m).t.p)} g protein`}))});
 }
 {const r0=render;render=function(...a){r0.apply(this,a);UI.animate($('#app'));UI.animate($('#top'),{onDone:l=>toast(`${l.join(' + ')} target hit ✓`)})};UI.animate($('#top'));UI.animate($('#app'))}
