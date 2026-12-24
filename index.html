@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-qxmIAaTYsOAgmlvbWQXG5ip96stgdBcO6tJYYDDJXgA='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-Itev19Kx+g3SEzV2ixvMqTu5WQ6kNeC9EIVjpFolURs='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -479,7 +479,7 @@ const nmSync=()=>{const g=JSON.stringify([settings.portion,settings.milk,setting
 const NM=m=>{let v=NMC.get(m);if(!v){v=nutMeal(m);NMC.set(m,v)}return v};
 
 /* ---------- state & filters ---------- */
-const S={kind:'all',range:'all',sel:null,month:null,page:1,x:{}},PER=20;   // the log shows 20 rows, and Show more adds 20 (page = how many twenties), like the other apps; x: cross-filters set by clicking a card (prot, fish, milk, cres)
+const S={kind:'all',range:'all',sel:null,month:null,page:1,x:{}},PER=20;   // fixed 20 rows a page, like the other apps; x: cross-filters set by clicking a card (prot, fish, milk, cres)
 {const t=new Date();S.month=new Date(t.getFullYear(),t.getMonth(),1)}
 const RL={today:'Today',week:'This week',month:'This month',year:'This year',all:'All time'};
 const kindOk=m=>S.kind==='all'||m.kind===S.kind;
@@ -934,9 +934,9 @@ const LOGC=[{label:'Time (local)',get:m=>+new Date(m.time),type:'time'},{label:'
 function tableHTML(f){
   const F=UI.filter('log',LOGC,()=>{S.page=1;render()});
   f=F.apply([...f].sort((a,b)=>tms(b)-tms(a)));
-  S.page=Math.max(1,S.page);const tf=d=>FMT.dt.format(new Date(d));
-  // newest first, a header for each day with what it added up to, and "Show 20 more" (UI.filter(…).list)
-  const L=F.list(f,{at:tms,cols:11,shown:S.page*PER,step:PER,more:'data-act="pn"',
+  const tf=d=>FMT.dt.format(new Date(d));
+  // newest first, a header for each day with what it added up to, 20 to a page (UI.filter(…).list)
+  const L=F.list(f,{at:tms,cols:11,page:S.page-1,per:PER,prev:'data-act="pp"',next:'data-act="pn"',
    day:D=>{const T=D.map(m=>NM(m).t),k=T.reduce((s,t)=>s+t.kcal,0),p=T.reduce((s,t)=>s+t.p,0);return `${fi(k)} kcal · ${fi(p)} g protein`},
    row:(m,d)=>{const t=NM(m).t,P=PROT[m.protein];return`<tr><td class="mu2">${d?UI.tm(tms(m)):tf(m.time)}</td>
     <td class="lm"><span class="nmc">${nmRing(t)}<span>${m.kind==='bowl'?`<b>Bowl</b> <span class="pill" style="color:var(--tx);border-color:color-mix(in srgb,${P.col} 55%,transparent);background:color-mix(in srgb,${P.col} 14%,transparent)">${P.n}</span>${ck(m)!=='rice'||vk(m)!=='st'?` <span class="mu">${cOf(m).s}, ${vOf(m).a[0]}</span>`:''}${(m.omit||[]).length?` <span class="mu">− ${esc(m.omit.map(k=>slotName(m,k)).join(', '))}</span>`:''}`:`<b>${esc(m.name)}</b>`}</span></span></td>
@@ -944,6 +944,7 @@ function tableHTML(f){
     <td class="num ${t.epa>=.5?'grn':''}">${t.epa?fi(t.epa*1000)+' mg':'—'}</td><td class="num">${m.milk?'<span class="grn">✓</span>':'—'}</td>
     <td class="lp">${UI.segs([d?UI.tm(tms(m)):tf(m.time),`${fi(t.p)} g protein`,`${fi(t.c)} g carbs`,`${fi(t.f)} g fat`])}</td>
     <td class="la"><div class="acts"><button data-act="info" data-id="${m.id}" title="Nutrition" aria-label="Nutrition">${I.info}</button><button class="ui-open" data-act="edit" data-id="${m.id}" aria-label="Edit this meal, ${tf(m.time)}"></button></div></td></tr>`}});
+  S.page=L.page+1;   // the page shown (from 1), kept within the pages there are
   return`<div class="th"><h3>Log</h3><button class="btn" data-act="export">Export CSV</button></div>
   <div class="tw" tabindex="0" role="region" aria-label="Table"><table class="ui-lg"><thead><tr><th>${F.th(0)}</th><th>${F.th(1)}</th><th class="num">${F.th(2)}</th><th class="num">${F.th(3)}</th><th class="num">${F.th(4)}</th><th class="num">${F.th(5)}</th><th class="num">${F.th(6)}</th><th class="num">${F.th(7)}</th><th class="num">${F.th(8)}</th><th class="num">${F.th(9)}</th><th><span class="ui-sr">Actions</span></th></tr></thead>
   ${L.body||'<tbody><tr><td colspan="11" style="text-align:center;color:var(--mu);padding:30px">Nothing logged in this range</td></tr></tbody>'}</table></div>
@@ -1495,7 +1496,7 @@ document.addEventListener('click',e=>{
       if(k==='kind')S.kind=S.kind===x?'all':x;else if(S.x[k]===x)delete S.x[k];else S.x[k]=x;S.page=1;render()},
     xclr:()=>{if(v==='kind')S.kind='all';else if(v==='day')S.sel=null;else delete S.x[v];S.page=1;render()},
     xall:()=>{S.kind='all';S.x={};S.sel=null;S.page=1;render()},
-    pn:()=>{S.page++;render()},   // Show more: 20 more rows of the log
+    pp:()=>{if(S.page>1){S.page--;render()}},pn:()=>{S.page++;render()},   // tableHTML keeps the page within the pages there are
     cook:()=>{const x=NX?.items?.[0];if(x?.kind==='bowl')cookMode(x.protein,x);else cookMode()},addbowl:()=>bowlForm(),quick:()=>quickForm(),info:()=>info(id),nmap:()=>nmapForm(),
     edit:()=>{const m=meals.find(x=>x.id===id);m?.kind==='bowl'?bowlForm(m):quickForm(m)},
     savebowl:()=>saveBowl(id),savequick:()=>saveQuick(id),again:()=>logAgain(id),close:closeModal,export:exportCSV,data:dataForm,grocery:()=>groceryForm(),
