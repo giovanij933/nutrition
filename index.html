@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-KpOO++J3SNTA7zIXRk/eISIa10gYY4115ciNTS6Vkyk='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-j8zq25ioMeexTe7i84ppggzmypPW+rjI/K20S39Hg0I='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -158,9 +158,9 @@ th{font-size:12px;font-weight:500;color:var(--mu)}
 .num{text-align:right}
 .pill{display:inline-flex;padding:1px 6px;font-size:11px;border:1px solid}
 .acts{display:flex;gap:4px;justify-content:flex-end}
-td .acts button{width:24px;height:24px;border:1px solid var(--line2);color:var(--tx);display:inline-flex;align-items:center;justify-content:center}
-td .acts button:hover{border-color:var(--accent);color:var(--accent-text)}
-.acts svg{width:13px;height:13px}
+td .acts button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center}
+td .acts button:hover{background:var(--fill);color:var(--accent-text)}
+.acts svg{width:19px;height:19px}
 .th{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 4px}   /* title on the same line as every other card title */
 .th h3{margin:0;flex:1}
 /* pager: same as the other apps (MIND's .calf) */
@@ -206,6 +206,8 @@ html body .qrec .chip{min-height:44px;min-width:0;display:flex;align-items:cente
 .nm-tile b{display:block;font-size:15px;color:var(--text-primary)}.nm-tile.nm-p{background:var(--accent);color:var(--on-accent)}.nm-tile.nm-p b{color:var(--on-accent)}.nm-tile.nm-s{background:color-mix(in srgb,var(--accent) 30%,var(--track));color:var(--text-primary)}
 .nm-l{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;line-height:1.45}.nm-l dt{padding-top:2px;color:var(--text-secondary);font-size:12px}.nm-l dd{margin:0;color:var(--text-primary)}
 .qrec .chip:has(.qn){justify-content:flex-start;gap:9px}.qrec .chip .qn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}.qrec .chip .qn>span{max-width:100%}.qrec .chip .qn em{font-size:11px}.nmc{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+/* a long name ends in "…" beside its ring, rather than being cut mid-letter (2ff) */
+@media(max-width:640px){.nmc{display:flex;min-width:0;max-width:100%}.nmc>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .nm-ib{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 6px;margin:-12px 0;cursor:pointer;color:var(--accent-text);font-size:12px}
 .nm-ib:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}.nm-i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font:600 11px/1 var(--f);letter-spacing:0}
 .ns .nm-ring{align-self:center}#gd{color:var(--tx);padding:20px;width:min(560px,calc(100vw - 24px))}#gd h3{margin:0 0 14px;font-size:13px;letter-spacing:.06em;color:var(--text-primary)}#gd .mact{margin-top:18px}
@@ -941,7 +943,7 @@ function tableHTML(f){
     <td class="num">${m.kind==='bowl'?fnum(m.servings||1):'—'}</td><td class="num lk">${fi(t.kcal)}<span class="lu"> kcal</span></td><td class="num">${fi(t.p)} g</td><td class="num">${fi(t.c)} g</td><td class="num">${fi(t.f)} g</td><td class="num">${fi(t.fib)} g</td>
     <td class="num ${t.epa>=.5?'grn':''}">${t.epa?fi(t.epa*1000)+' mg':'—'}</td><td class="num">${m.milk?'<span class="grn">✓</span>':'—'}</td>
     <td class="lp">${tf(m.time)} · ${fi(t.p)} g protein · ${fi(t.c)} g carbs · ${fi(t.f)} g fat</td>
-    <td class="la"><div class="acts"><button data-act="info" data-id="${m.id}" title="Nutrition" aria-label="Nutrition">${I.info}</button><button data-act="edit" data-id="${m.id}" title="Edit" aria-label="Edit">${I.note}</button></div></td></tr>`}).join('')
+    <td class="la"><div class="acts"><button data-act="info" data-id="${m.id}" title="Nutrition" aria-label="Nutrition">${I.info}</button><button class="ui-open" data-act="edit" data-id="${m.id}" aria-label="Edit this meal, ${tf(m.time)}"></button></div></td></tr>`}).join('')
   ||'<tr><td colspan="11" style="text-align:center;color:var(--mu);padding:30px">Nothing logged in this range</td></tr>'}
   </tbody></table></div>
   <div class="calf"><div><button data-act="pp" aria-label="Previous page">&lt;</button> Page <b>${S.page}</b> of ${pages} <button data-act="pn" aria-label="Next page">&gt;</button></div><span class="dim">${n} record${n===1?'':'s'}${F.clear()}</span></div>`;
