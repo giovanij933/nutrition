@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-DdourtGRiNdMyohsD4ebW4XXusF0Lamo94DeQas6Hh8='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-u4aQeU0GeHsF8wlZOyNseL1Cq/NstzyCAUK9ef1lVmY='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1554,9 +1554,7 @@ function heroToday(){
     action:{label:'▶ Cook',act:'cook'},
     log:T.map(m=>({at:Date.parse(m.time),tag:m.kind==='bowl'?'Bowl':'Food',text:`${m.kind==='bowl'?(PROT[m.protein]?.n||'Bowl')+(m.servings>1?' ×'+m.servings:''):m.name||'Food'} · ${fi(NM(m).t.kcal)} kcal · ${fi(NM(m).t.p)} g protein`}))});
 }
-// a draw in the same run of code as a dialog's close() (a form's Save) is made right after the next frame, the
-// frame that shows the form leaving (UI.held, ARCHITECTURE.md 2b)
-{const r0=render;render=function(...a){if(UI.held?.(()=>render.apply(this,a),r0))return;r0.apply(this,a);UI.animate($('#app'));UI.animate($('#top'),{onDone:l=>toast(`${l.join(' + ')} target hit ✓`)})};UI.animate($('#top'));UI.animate($('#app'))}
+{const r0=render;render=function(...a){r0.apply(this,a);UI.animate($('#app'));UI.animate($('#top'),{onDone:l=>toast(`${l.join(' + ')} target hit ✓`)})};UI.animate($('#top'));UI.animate($('#app'))}
 // TODAY's plan card: the next meal for each part of the day (the hour decides how many bowls still make sense), one row
 // when they all say the same. The part of the day you're in is worked out as of now, like the card; the others as of
 // their start. save() asks for a rebuild
