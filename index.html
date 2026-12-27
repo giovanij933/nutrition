@@ -268,7 +268,12 @@ pre.gl{white-space:pre-wrap;font:12px/1.6 var(--f);background:var(--bg);border:1
 .box.ss .chip{transition:background-color .18s,border-color .18s,color .18s}
 .box.ss .mact{position:sticky;bottom:0;z-index:2;margin:18px -20px 0;max-width:none;padding:22px 20px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,var(--bg) 40%)}
 .box.ss .mact .sp{display:none}.box.ss .mact .btn{flex:1;justify-content:center;padding:14px 8px}
-@media(min-width:700px){.modal:has(>.box.ss){padding:24px}.box.ss{width:min(640px,100%);height:min(900px,100%);border:1px solid var(--line2)}}
+/* a session is a card on a tablet or a computer, and the whole screen on a phone either way up: a phone on its side
+   (390 px tall) had it in a 342 px card */
+@media(min-width:700px) and (min-height:600px){.modal:has(>.box.ss){padding:24px}.box.ss{width:min(640px,100%);height:min(900px,100%);border:1px solid var(--line2)}}
+/* a phone gives the cook-along the whole screen, like the other apps' sessions: the shared phone sheet's 24 px gap at the
+   top (ui.css: html body .modal>.box, more specific than .box.ss) had made it a sheet like any form */
+@media(max-width:640px){html body .modal>.box.ss{max-height:none}}
 @media(prefers-reduced-motion:reduce){.box.ss{animation:none}}
 /* choices in a session read as a list, like the live workout's exercises: a dot (a box when you can pick several),
    the name, a detail on the right. Short sets of options are one segmented bar. */
