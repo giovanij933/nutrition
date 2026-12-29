@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-uZ1SidQGclvJtI/R/seVbw/8UN5kSbU5+NKH8om4OtU='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-kpmFsaQPY4Cv+EuMFZvwaVu27wqee0NFSYOY/XysC54='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1420,9 +1420,9 @@ function demoData(){
   /* A year of the bowl plan: two bowls most days (eggs in the morning, or a lunch bowl, then dinner with the day's planned
      protein, swapped now and then), a snack or two from the usual handful (fruit with the season), and a protein shake
      after the morning lift on TRAINING's sample days. Dinner out about once a week, mostly Friday or Saturday; a summer
-     week away eating out three times a day, holiday dinners, and a few days nothing got logged. Restaurant and snack
-     macros add up (4 kcal per g of protein or carbs, 9 per g of fat). Fixed seed: the same sample every time, only
-     the dates move with today. */
+     week away eating out three times a day (never in the last two weeks, which no sample takes off), holiday dinners,
+     and a few days nothing got logged. Restaurant and snack macros add up (4 kcal per g of protein or carbs, 9 per g of
+     fat). Fixed seed: the same sample every time, only the dates move with today. */
   let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
   // [name, kcal, protein, carbs, fat, fiber]
   const SN=[['Greek yogurt',150,15,6,7,0],['Apple',95,.5,25,.3,4.4],['Almonds (1 oz)',164,6,6,14,3.5],['Banana',105,1.3,27,.4,3.1],['Cottage cheese (1 cup)',220,25,8,9,0],
@@ -1442,7 +1442,7 @@ function demoData(){
     const m=d.getMonth(),dd=d.getDate(),wd=d.getDay(),am=1+(8-new Date(d.getFullYear(),7,1).getDay())%7;
     if(k&&rnd()<.03)continue;   // a day nothing got logged
     // the week away (TRAINING's and JOURNAL's too): eating out three times a day
-    if(m===7&&dd>=am-2&&dd<am+7){quick(at(8,30,40),TRIP[0]);quick(at(13,0,60),pick(TRIP.slice(1)));quick(at(19,30,60),pick(OUT),'On vacation');continue}
+    if(k>13&&m===7&&dd>=am-2&&dd<am+7){quick(at(8,30,40),TRIP[0]);quick(at(13,0,60),pick(TRIP.slice(1)));quick(at(19,30,60),pick(OUT),'On vacation');continue}
     const w=(364-k)/7,lift=[0,1,3].includes((7-k%7)%7)&&!(Math.floor(w)===20||Math.floor(w)===21&&(364-k)%7<3);
     const thx=m===10&&wd===4&&dd>21&&dd<=28,hol=thx?HOL['11-4-4']:HOL[`${m+1}-${dd}`];
     // two bowls a day: breakfast (eggs) or lunch, then dinner with the day's planned protein. Eggs are always the
