@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-U3BWMt1FwBabBeBlMXXKCOOA+eaj3A0SN7HpyXRDSBw='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-NrlYJ5PAPEok0FEbNmgUxHHKCtUNs9hRN4ysMDjBohQ='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -810,7 +810,7 @@ function weightHTML(){
   const say=rate==null?'Weigh in on TODAY for two weeks to see your trend.':Math.abs(rate)<(U==='kg'?.1:.2)?'Holding steady':`${rate<0?'Losing':'Gaining'} about ${fnum(r1(Math.abs(rate)))} ${U} / week`;
   return`<div class="grid gm">
   <div class="card"><div class="bd"><div class="eqh"><div><h3>Body weight</h3><div class="big" style="font-size:20px">${fnum(r1(last.w))} <span class="mu" style="font-size:12px;font-weight:500">${U} · ${fdate(last.d)}</span></div><div class="lbl" style="margin-top:4px">From your morning check-in · last 30 days</div></div>
-    <div class="ks"><div>7-day avg<b>${w7!=null?fnum(r1(w7)):'—'}</b></div><div>Week change<b class="${rate==null?'':rate<0?'grn':''}">${rate==null?'—':(rate>0?'+':'')+fnum(r1(rate))}</b></div><div>Weigh-ins<b>${W30.length}</b></div></div></div>
+    <div class="ks"><div>7-day avg<b>${w7!=null?fnum(r1(w7)):'—'}</b></div><div>Week change<b class="${rate==null?'':rate<0?'grn':''}">${rate==null?'—':(v=>(v>0?'+':v<0?'−':'')+fnum(Math.abs(v)))(r1(rate))}</b></div><div>Weigh-ins<b>${W30.length}</b></div></div></div>
     ${W30.length>1?area(W30.map(w=>r1(w-lo)),'var(--info)',0,(i0,i1)=>{const P=W.filter(x=>x.d>since(30)).slice(i0,i1);return{title:P.length>1?`${fmd(P[0].d)} – ${fmd(P.at(-1).d)}`:`${fmd(P[0].d)}: ${fnum(r1(P[0].w))} ${U}`}}):'<div class="empty">Add your weight at check-in on TODAY</div>'}</div></div>
   <div class="card"><div class="bd"><h3>Weight vs calories</h3><div class="lbl">Last 2 weeks</div><div class="big" style="font-size:20px">${say}</div>
     ${lr(ACC,'Average intake',k14!=null?`${fi(k14)} kcal`:'—')}${lr('var(--secondary)','Your target',`${fi(settings.kcal)} kcal`)}${lr('var(--b)','Days with meals logged',`${kv.length} / 14`)}
