@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-2VPmWUKhlJRazPn7TZx1sSYEyMbrp6xT1RK3NdoV0qM='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-U3BWMt1FwBabBeBlMXXKCOOA+eaj3A0SN7HpyXRDSBw='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -980,7 +980,7 @@ function render(){
   SM=[];const rg=range(),f=view(),st=stats(f,rg),F='';xfBar();   // the date range is shown once, under the filters, like the other apps
   // under the filters, only what they don't show: the dates the numbers cover ("Statistics for All Practices — All
   // time" repeated the two filters right above it)
-  $('#ctx').textContent=S.sel?fdate(S.sel):`${fdate(st.from)} → ${fdate(st.to)}`;
+  $('#ctx').textContent=S.sel||st.from===st.to?fdate(S.sel||st.from):`${fdate(st.from)} → ${fdate(st.to)}`;
   const ban=meals.length?'':`<div class="card ban"><div><h2 style="margin:0 0 4px">No meals logged yet</h2><div class="mu" style="font-size:12px">Open Cook mode for today's bowl, log one directly, or load sample data to explore.</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="addbowl">Log bowl</button><button class="btn" data-act="demo">Load sample</button></div></div>`;
   // the same order as every app: Today, Up next, (filters), four numbers, calendar + what stands out, trends,
@@ -1577,11 +1577,13 @@ function heroToday(){
   // kcal per logged day over every meal (the Calories card leaves out the meal kind too), with the range filter's own
   // periods, so each tile is the figure the card shows once the tile switches the dashboard to that range
   const D={},P={};meals.forEach(m=>{const d=dayOf(m),x=NM(m).t;D[d]=(D[d]||0)+(x.kcal||0);P[d]=(P[d]||0)+(x.p||0)});
-  const per=r=>{const[a,b]=range(null,r),k=Object.keys(D).filter(d=>d>=a&&d<=b);return{n:k.length,av:k.length?k.reduce((s,d)=>s+D[d],0)/k.length:0,ok:k.filter(d=>kres(D[d])==='ok').length}};
+  // and j, the days to judge: today isn't one until it's on target or over. Until then it's still being eaten, not a miss
+  const per=r=>{const[a,b]=range(null,r),k=Object.keys(D).filter(d=>d>=a&&d<=b),j=k.filter(d=>d!==t||kres(D[d])!=='under');
+    return{n:k.length,av:k.length?k.reduce((s,d)=>s+D[d],0)/k.length:0,j:j.length,ok:j.filter(d=>kres(D[d])==='ok').length}};
   const td=per('today'),wk=per('week'),mo=per('month'),yr=per('year'),kc=D[t]||0,p=P[t]||0,left=tg-kc,pl=settings.protein-p;
   const tone=v=>({ok:'pos',over:'neg'})[kres(v)]||'';   // the calendar's rule: green within 10%, red more than 10% over, under stays neutral
   const tile=(k,label,x,sub)=>({label,value:x.n?fi(x.av):'—',tone:x.n?tone(x.av):'',sub,attrs:{'data-act':'rng','data-v':k,'aria-label':`${label}: ${x.n?fi(x.av)+' kcal'+(k==='today'?'':' a logged day'):'nothing logged'}. Show ${label.toLowerCase()} below`},on:S.range===k});
-  const days=x=>x.n?`${x.ok} of ${x.n} day${x.n===1?'':'s'} on target`:'nothing logged';
+  const days=x=>!x.n?'nothing logged':x.j?`${x.ok} of ${x.j} day${x.j===1?'':'s'} on target`:'today so far';
   return UI.hero({key:'fuel',title:'Today',sub:!T.length?'Nothing logged yet today':kres(kc)==='ok'?'On target ✓':left<0?`${fi(-left)} kcal over`:`${fi(left)} kcal left${pl>0?` · ${fi(pl)} g protein to go`:' · protein done ✓'}`,
     stats:[tile('today','Today',td,`of ${fi(tg)} · ${fi(p)} g protein`),tile('week','Week',wk,days(wk)),tile('month','Month',mo,days(mo)),tile('year','Year',yr,days(yr))],
     action:{label:'▶ Cook',act:'cook'},
