@@ -36,7 +36,11 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           u=https://github.com/giovanij933/ISIONXXX
-          git clone -q --depth 1 --branch "$BRANCH" "$u" harness 2>/dev/null || git clone -q --depth 1 "$u" harness
+          # tried four times: a download GitHub drops once neither fails the run nor tests against main's files instead
+          again() { for i in 1 2 3; do "$@" && return; echo "try $i of 4 failed: $*" >&2; sleep $((i * 10)); done; "$@"; }
+          get() { rm -rf harness; git clone -q --depth 1 --branch "$1" "$u" harness; }
+          found=$(again git ls-remote --heads "$u" "refs/heads/$BRANCH")
+          if [ -n "$found" ]; then again get "$BRANCH"; else again get main; fi
       - name: Release check
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
