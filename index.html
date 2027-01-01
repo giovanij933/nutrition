@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-RhOhpDAhgBRuCMFHmMpA+nJoALhBgrIIz/CEe5eyGao='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-2VPmWUKhlJRazPn7TZx1sSYEyMbrp6xT1RK3NdoV0qM='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -870,7 +870,7 @@ function weekRev(){
     if(pHit.length<L.length)q.push(`Which meal could carry more protein ${left?'this':'next'} week?`);
     q.push('One thing to repeat next week. One thing to cut.');
     return {week:`I logged <b>${pl(L0.length,'day')}</b>: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`,
-      context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day, so this week I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
+      context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day${left?'. So far this week':', so this week'} I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
       days,good,look,more:tops.length?[['What I ate most',`<p>${tops.map(([n,c])=>`${esc(n)} <b>×${c}</b>`).join(' · ')}.</p>`]]:[],questions:q};
   }});
 }
@@ -1405,7 +1405,7 @@ function review(day){
 function reviewForm(day){
   const D=rvDays();if(!D.length)return toast('No meals to review yet');
   day=D.includes(day)?day:rvDefault();const i=D.indexOf(day);
-  openModal(`<div class="rvh"><h3>Daily review · ${pd(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</h3>
+  openModal(`<div class="rvh"><h3>Daily review · <span class="ui-nb">${pd(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span></h3>
     <button class="btn" data-act="rvgo" data-v="${D[i-1]||''}" ${i>0?'':'disabled'} aria-label="Previous day with meals">&lt;</button><button class="btn" data-act="rvgo" data-v="${D[i+1]||''}" ${i<D.length-1?'':'disabled'} aria-label="Next day with meals">&gt;</button></div>
     <div id="rvb">${review(day)}</div>
     <div class="mact"><button class="btn" data-act="rvcopy">Copy</button><div class="sp"></div><button class="btn pri" data-act="close">Done</button></div>`);
