@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-kpmFsaQPY4Cv+EuMFZvwaVu27wqee0NFSYOY/XysC54='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-U3BWMt1FwBabBeBlMXXKCOOA+eaj3A0SN7HpyXRDSBw='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -632,7 +632,7 @@ function planHTML(){
   return`<div class="card"><div class="bd"><h3 style="margin-bottom:6px">This week's rotation</h3><div class="lbl" style="margin-bottom:16px">Tap a day to change its planned protein. Dots show what you actually logged.</div>
     <div class="pdays">${cells}</div></div>
     <div class="ft"><span>Fish meals planned: <b class="${fc}">${fp}</b> / ${settings.fishTarget} target <span class="mu">· only salmon &amp; sardines add EPA/DHA</span></span>
-    <span style="display:flex;gap:8px"><button class="btn" data-act="grocery">Grocery list</button><button class="btn go" data-act="cook">&#9654; Cook today's bowl</button></span></div></div>`;
+    <span style="display:flex;gap:8px"><button class="btn" data-act="grocery">Grocery list</button><button class="btn" data-act="cook">&#9654; Cook today's bowl</button></span></div></div>`;   // plain: the header's Cook, always on screen here, is the main one
 }
 // when each carb and vegetable pair was last cooked: the day of the newest bowl made with it
 function lastCooked(){
@@ -846,14 +846,15 @@ function weekRev(){
     const ks=Array.from({length:7},(_,i)=>W.add(ws,i)),T=M.filter(m=>ks.includes(dayOf(m)));
     if(!T.length)return {days:ks.map(k=>({k}))};
     const D={};T.forEach(m=>{const k=dayOf(m),t=NM(m).t,o=D[k]??={kc:0,p:0,n:0,fish:0};o.kc+=t.kcal||0;o.p+=t.p||0;o.n++;if(m.kind==='bowl'&&PROT[m.protein]?.fish)o.fish++});
-    const L=Object.keys(D).sort(),kT=settings.kcal,pT=settings.protein,ak=avg(L.map(k=>D[k].kc)),ap=avg(L.map(k=>D[k].p)),R={ok:0,over:0,under:0};L.forEach(k=>R[kres(D[k].kc)]++);
+    // today counts once it's on target: until then it's a day still being eaten, not one under
+    const L0=Object.keys(D).sort(),L1=L0.filter(k=>k<today()||kres(D[k].kc)!=='under'),L=L1.length?L1:L0,kT=settings.kcal,pT=settings.protein,ak=avg(L.map(k=>D[k].kc)),ap=avg(L.map(k=>D[k].p)),R={ok:0,over:0,under:0};L.forEach(k=>R[kres(D[k].kc)]++);
     const pHit=L.filter(k=>D[k].p>=pT*.9),fish=L.reduce((a,k)=>a+D[k].fish,0),over=L.filter(k=>kres(D[k].kc)==='over');
     // the 8 weeks before: calories and protein a logged day
     const all={};M.forEach(m=>{const k=dayOf(m);if(k<ws){const t=NM(m).t,o=all[k]??={kc:0,p:0};o.kc+=t.kcal||0;o.p+=t.p||0}});
     const wk={};Object.keys(all).forEach(k=>(wk[W.mon(k)]??=[]).push(all[k]));const pw=Object.keys(wk).sort().slice(-8),pk=avg(pw.flatMap(w=>wk[w].map(o=>o.kc))),pp=avg(pw.flatMap(w=>wk[w].map(o=>o.p)));
     const days=ks.map(k=>{const o=D[k];if(!o)return {k};const r=kres(o.kc);return {k,n:`${pl(o.n,'meal')} · ${n0(o.p)} g protein${o.fish?' · fish':''}`,v:`${n0(o.kc)} kcal`,bar:Math.min(1,o.kc/(kT*1.3)),cls:r==='ok'?'pos':r==='over'?'neg':''}});
     const top={};T.forEach(m=>{const n=name(m);top[n]=(top[n]||0)+1});const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const miss=ks.filter(k=>k<=today()&&!D[k]),good=[],look=[],q=['What is my one focus for next week?'];
+    const first=M.reduce((a,m)=>{const d=dayOf(m);return !a||d<a?d:a},''),left=W.left(ws),begun=first>ws,miss=W.missed(ws,first,k=>D[k]),good=[],look=[],q=['What is my one focus for next week?'];
     if(R.ok)good.push(`${pl(R.ok,'day')} on my calorie target.`);
     // protein goes under what went well only when the target was met on most logged days: "met on 1 day: 121 g a day
     // against 160 g" sat there while 5 of 6 days were short
@@ -862,13 +863,14 @@ function weekRev(){
     if(fish>=2)good.push(`${fish} fish meals: enough for the week's omega-3.`);
     if(over.length)look.push(`Over my calorie target on ${and(over.map(wd))}.`);
     if(pHit.length<L.length)look.push(pMost?`Short of protein on ${pl(L.length-pHit.length,'day')}.`:`Short of protein on ${L.length-pHit.length} of ${pl(L.length,'logged day')}: <b>${n0(ap)} g</b> a day against ${n0(pT)} g.`);
-    if(fish<2)look.push(`${fish?'Only one fish meal':'No fish meals'}; two a week keeps omega-3 up.`);
+    if(fish<2&&left)look.push(`${fish?'One fish meal':'No fish meals'} so far, with ${pl(left,'day')} left; two a week keeps omega-3 up.`);
+    else if(fish<2&&!begun)look.push(`${fish?'Only one fish meal':'No fish meals'}; two a week keeps omega-3 up.`);
     if(miss.length&&miss.length<7)look.push(`Nothing logged on ${and(miss.map(wd))}.`);
     if(over.length)q.push(`What happened on ${wd(over[0])}, and what would I change?`);
-    if(pHit.length<L.length)q.push('Which meal could carry more protein next week?');
+    if(pHit.length<L.length)q.push(`Which meal could carry more protein ${left?'this':'next'} week?`);
     q.push('One thing to repeat next week. One thing to cut.');
-    return {week:`I logged <b>${pl(L.length,'day')}</b>: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`,
-      context:pk!=null?`Over my last ${pl(pw.length,'week')} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day, so this week I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
+    return {week:`I logged <b>${pl(L0.length,'day')}</b>: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`,
+      context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day${left?'. So far this week':', so this week'} I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
       days,good,look,more:tops.length?[['What I ate most',`<p>${tops.map(([n,c])=>`${esc(n)} <b>×${c}</b>`).join(' · ')}.</p>`]]:[],questions:q};
   }});
 }
@@ -978,9 +980,9 @@ function render(){
   SM=[];const rg=range(),f=view(),st=stats(f,rg),F='';xfBar();   // the date range is shown once, under the filters, like the other apps
   // under the filters, only what they don't show: the dates the numbers cover ("Statistics for All Practices — All
   // time" repeated the two filters right above it)
-  $('#ctx').textContent=S.sel?fdate(S.sel):`${fdate(st.from)} → ${fdate(st.to)}`;
+  $('#ctx').textContent=S.sel||st.from===st.to?fdate(S.sel||st.from):`${fdate(st.from)} → ${fdate(st.to)}`;
   const ban=meals.length?'':`<div class="card ban"><div><h2 style="margin:0 0 4px">No meals logged yet</h2><div class="mu" style="font-size:12px">Open Cook mode for today's bowl, log one directly, or load sample data to explore.</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" data-act="cook">&#9654; Cook today's bowl</button><button class="btn" data-act="addbowl">Log bowl</button><button class="btn" data-act="demo">Load sample</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="addbowl">Log bowl</button><button class="btn" data-act="demo">Load sample</button></div></div>`;
   // the same order as every app: Today, Up next, (filters), four numbers, calendar + what stands out, trends,
   // breakdowns, more (the week's rotation, body weight), Log
   UI.paint($('#top'),ban+heroToday()+nextCard(),{now:true});
@@ -1274,8 +1276,8 @@ function dataForm(){
     ${UI.appearance()}
     ${row('Sync',window.ISXSync?.state==='ok'?'On · this app syncs across your devices':'Keep every app the same on all your devices','<span class="ui-set-btns"><button type="button" class="btn" data-act="sync">Sync…</button></span>')}
     ${row('CSV','Import this app\'s export, or export the current filter','<span class="ui-set-btns"><button type="button" class="btn" data-act="icsv">Import CSV</button><button type="button" class="btn" data-act="export">Export CSV</button></span><input id="i_file" type="file" accept=".csv,text/csv" hidden>')}
-    ${row('Sample data','A year of example meals to explore','<span class="ui-set-btns"><button type="button" class="btn" data-act="demo">Load sample</button></span>')}
-    ${row('Delete everything','Removes all meals on this device.','<span class="ui-set-btns"><button type="button" class="btn ui-danger" data-act="clear">Clear all</button></span>')}
+    ${UI.sampleRow()||row('Sample data','A year of example meals to explore','<span class="ui-set-btns"><button type="button" class="btn" data-act="demo">Load sample</button></span>')}
+    ${row('Delete everything',`Removes all meals ${window.ISXSync?.state==='ok'?'on every device you sync':'on this device'}.`,'<span class="ui-set-btns"><button type="button" class="btn ui-danger" data-act="clear">Clear all</button></span>')}
   </div>
   <p class="mu" style="font-size:11px;margin:8px 0 0">Changing rice, seed, milk or portion recalculates all past bowls.</p>
   <div class="mact"><button class="btn pri" data-act="savedata">Save</button></div>`);
@@ -1325,23 +1327,24 @@ function review(day){
   const sec=(h,b)=>b?`<section class="rv"><h4>${h}</h4>${b}</section>`:'',ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const B=M.filter(m=>m.kind==='bowl'),Q=M.filter(m=>m.kind!=='bowl'),nm=B.filter(m=>m.milk).length,fishB=B.filter(m=>PROT[m.protein]?.fish);
   const what=m=>m.kind==='bowl'?`Bowl · ${PROT[m.protein]?.n||'Bowl'}${m.servings>1?' ×'+m.servings:''}${m.milk?' + milk':''}`:esc(m.name||'Food');
-  const tone=kcTone(kc),dk=kc-tg,kp=Math.round(kc/tg*100);
+  // before the evening today isn't over: it says what's left, and judges nothing that dinner can still change
+  const tone=kcTone(kc),dk=kc-tg,kp=Math.round(kc/tg*100),going=day===today()&&new Date().getHours()<20;
   // the day
   const qn=new Map;Q.forEach(m=>qn.set(m.name||'Food',(qn.get(m.name||'Food')||0)+1));
   const ate=[B.length?`${pl(B.length,'bowl')} (${B.map(m=>PROT[m.protein]?.n.toLowerCase()+(m.servings>1?' ×'+m.servings:'')).join(', then ')}${nm===B.length?B.length>1?', each with milk':', with milk':nm?`, ${nm} with milk`:''})`:'',
     Q.length?`${pl(Q.length,'other food')} (${[...qn].map(([k,v])=>esc(k)+(v>1?' ×'+v:'')).join(', ')})`:''].filter(Boolean).join(' and ');
   const pk=p*4,ck=c*4,fk2=f*9,mk=pk+ck+fk2;
   let out=sec('The day',`<p>On <b>${pd(day).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</b> I logged ${pl(n,'meal')}: ${ate}.</p>`+
-    `<p>I ate <b class="${tone}">${fi(kc)} kcal</b> against my ${fi(tg)} target (${kp}%). ${tone==='grn'?'That\'s on target, within 10%.':tone==='red'?`That's <b class="red">${fi(dk)} kcal over</b>, more than 10% above.`:`That's ${fi(-dk)} kcal under.`}</p>`+
-    `<p>Protein came to <b class="${p>=tp?'grn':''}">${fi(p)} g</b> of my ${fi(tp)} g target and fiber to <b class="${fib>=28?'grn':''}">${fi(fib)} g</b> of 28 g. `+
+    `<p>${going?'So far ':''}I ate <b class="${tone}">${fi(kc)} kcal</b> against my ${fi(tg)} target (${kp}%). ${tone==='grn'?'That\'s on target, within 10%.':tone==='red'?`That's <b class="red">${fi(dk)} kcal over</b>, more than 10% above.`:going?`${fi(-dk)} kcal to go.`:`That's ${fi(-dk)} kcal under.`}</p>`+
+    `<p>Protein ${going?'is at':'came to'} <b class="${p>=tp?'grn':''}">${fi(p)} g</b> of my ${fi(tp)} g target and fiber ${going?'at':'to'} <b class="${fib>=28?'grn':''}">${fi(fib)} g</b> of 28 g. `+
     `Carbs ${fi(c)} g, fat ${fi(f)} g${mk?`: the calories split ${pct(pk,mk)} protein, ${pct(ck,mk)} carbs, ${pct(fk2,mk)} fat`:''}.</p>`);
   // in context: the 14 logged days before, the week so far, omega-3 and fish over the 7 days to this one
   const DT={};meals.forEach(m=>{const d=dayOf(m),t=NM(m).t,o=DT[d]??={kcal:0,p:0};o.kcal+=t.kcal||0;o.p+=t.p||0});
   const prev=Object.keys(DT).filter(k=>k<day).sort().slice(-14),ak=avg(prev.map(k=>DT[k].kcal)),ap=avg(prev.map(k=>DT[k].p));
-  const wk=Object.keys(DT).filter(k=>k>=monday(day)&&k<=day),wOk=wk.filter(k=>kcTone(DT[k].kcal)==='grn').length;
+  const wk=Object.keys(DT).filter(k=>k>=monday(day)&&k<=day&&!(going&&k===day&&tone!=='grn')),wOk=wk.filter(k=>kcTone(DT[k].kcal)==='grn').length;
   const n7=Math.min(7,diffDays(rvDays()[0],day)+1),W7=meals.filter(m=>{const d=dayOf(m);return d<=day&&d>addDays(day,-7)}),epa=sum(W7,'epa'),f7=W7.filter(m=>m.kind==='bowl'&&PROT[m.protein]?.fish).length,ft=settings.fishTarget;
   const vs=(v,a,w,u,more,less)=>Math.abs(v-a)<=a*.05?`about my usual ${w}`:`<b>${fi(Math.abs(v-a))} ${u} ${v>a?more:less}</b>${w==='protein'?' protein':''} than usual`;
-  out+=sec('In context',(prev.length?`<p>Over my previous ${pl(prev.length,'logged day')} I averaged ${fi(ak)} kcal and ${fi(ap)} g protein. I ate ${vs(kc,ak,'calories','kcal','more','fewer')}, with ${vs(p,ap,'protein','g','more','less')}.</p>`
+  out+=sec('In context',(prev.length?`<p>Over my previous ${pl(prev.length,'logged day')} I averaged ${fi(ak)} kcal and ${fi(ap)} g protein.${going?'':` I ate ${vs(kc,ak,'calories','kcal','more','fewer')}, with ${vs(p,ap,'protein','g','more','less')}.`}</p>`
       :'<p>This is the first logged day, so there\'s nothing to compare it with yet.</p>')+
     (wk.length>1?`<p>This week since Monday: <b class="${wOk?'grn':''}">${wOk}</b> of ${pl(wk.length,'logged day')} on target.</p>`:'')+
     `<p>${n7===1?'On this day':`In the ${n7} days to ${ds(day)}`} I had <b class="${epa>=EPA_WK?'grn':''}">${fnum(r1(epa))} g</b> of EPA + DHA against the ${EPA_WK} g weekly target (${pct(epa,EPA_WK)}), from ${f7?`<b class="${f7>=ft?'grn':''}">${pl(f7,'fish meal')}</b>`:'<b>no fish meals</b>'} against my target of ${ft}.</p>`);
@@ -1366,16 +1369,16 @@ function review(day){
     const FX=[['a glass of milk',mk2.p,mk2.kcal],['a side of two eggs',FD.egg.p*2,FD.egg.kcal*2],...tone==='red'?[]:[['an extra egg bowl',eb.p,eb.kcal]]];
     fx=FX.find(x=>x[1]>=short)||FX.at(-1);
     const sh=meals.filter(m=>m.kind==='quick'&&+m.p>=10&&+m.kcal>0).sort((a,b)=>b.p/b.kcal-a.p/a.kcal)[0];
-    look.push(`Protein came up <b class="amb">${fi(short)} g short</b> of ${fi(tp)} g. I could add ${fx[0]}: ~${fi(fx[1])} g for ${fi(fx[2])} kcal${fx[1]<short?`, about ${pct(fx[1],short)} of the gap`:''}.${sh?` From my own log, ${esc(sh.name)} gives ${fi(sh.p)} g for ${fi(sh.kcal)} kcal.`:''}`);
+    look.push(`Protein ${going?`has <b>${fi(short)} g to go</b> to ${fi(tp)} g`:`came up <b class="amb">${fi(short)} g short</b> of ${fi(tp)} g`}. I could add ${fx[0]}: ~${fi(fx[1])} g for ${fi(fx[2])} kcal${fx[1]<short?`, about ${pct(fx[1],short)} of the gap`:''}.${sh?` From my own log, ${esc(sh.name)} gives ${fi(sh.p)} g for ${fi(sh.kcal)} kcal.`:''}`);
   }
-  if(fib<28*.7)look.push(`Fiber was low at ${fi(fib)} g of 28 g. ${B.length?`Half a cup more beans adds ~${fi(FD.beans.fib/2)} g.`:`A bowl brings ~${fi(nutMeal({kind:'bowl',servings:1,protein:'egg',omit:[]}).t.fib)} g on its own.`}`);
+  if(fib<28*.7&&!going)look.push(`Fiber was low at ${fi(fib)} g of 28 g. ${B.length?`Half a cup more beans adds ~${fi(FD.beans.fib/2)} g.`:`A bowl brings ~${fi(nutMeal({kind:'bowl',servings:1,protein:'egg',omit:[]}).t.fib)} g on its own.`}`);
   let gap=null;for(let i=1;i<n;i++){const g=(T[i]-T[i-1])/6e4;if(g>=7*60&&(!gap||g>gap.g))gap={g,a:T[i-1],b:T[i]}}
   if(gap)look.push(`${an(dur(gap.g))[0].toUpperCase()+an(dur(gap.g)).slice(1)} gap between ${hm(gap.a)} and ${hm(gap.b)}. Long gaps tend to make the next meal bigger.`);
   const late=M.filter(m=>{const h=new Date(m.time).getHours();return h>=21||h<4});
   if(late.length)look.push(`Late eating: ${late.map(m=>`${what(m)} at ${hm(Date.parse(m.time))}`).join(', ')}.`);
   if(!f7&&n7===7)look.push(`No fish meal in the 7 days to ${ds(day)}. Salmon or sardines are the only bowls that bring EPA + DHA.`);
-  else if(f7&&f7<ft&&epa<EPA_WK)look.push(`Only ${pl(f7,'fish meal')} in 7 days against a target of ${ft}, and omega-3 is at ${pct(epa,EPA_WK)} of the week's target.`);
-  out+=sec('What went well',good.length?ul(good):'<p>Nothing stands out in the numbers, so I\'ll look at how the meals felt instead.</p>');
+  else if(f7&&f7<ft&&epa<EPA_WK&&n7===7)look.push(`Only ${pl(f7,'fish meal')} in 7 days against a target of ${ft}, and omega-3 is at ${pct(epa,EPA_WK)} of the week's target.`);
+  out+=sec('What went well',good.length?ul(good):going?'<p>Nothing to call yet: the day isn\'t over.</p>':'<p>Nothing stands out in the numbers, so I\'ll look at how the meals felt instead.</p>');
   out+=sec('What to look at',look.length?ul(look):'<p>No warning signs in the numbers.</p>');
   // the morning check-in from TODAY, when there is one for this date
   const C=UI.checkins().log,ci=C.find(e=>e.day===day)||null;
@@ -1384,14 +1387,14 @@ function review(day){
     const st=[];if(ci.sleep)st.push(`I slept <b>${fnum(ci.sleep)} h</b>${SQ[ci.q]?` (${SQ[ci.q]} sleep)`:''}`);if(EN[ci.energy])st.push(`my energy was <b>${EN[ci.energy]}</b>`);
     const s1=st.length?st.join(' and ')+'.':'',
       s2=ci.w>0?` I weighed in at <b>${fnum(r1(ci.w))} ${u}</b>${pw?`, ${wd?`${fnum(Math.abs(wd))} ${u} ${wd<0?'down':'up'} since`:'the same as on'} ${ds(pw.day)}`:''}.`:'',
-      s3=ci.sleep&&ci.sleep<7&&tone==='red'?' Short sleep on a day over target: worth watching if it repeats.':ci.energy&&ci.energy<=2&&tone===''?' Low energy on a day under target: was it the food, or the sleep?':'';
+      s3=ci.sleep&&ci.sleep<7&&tone==='red'?' Short sleep on a day over target: worth watching if it repeats.':ci.energy&&ci.energy<=2&&tone===''&&!going?' Low energy on a day under target: was it the food, or the sleep?':'';
     if(s1||s2)out+=sec('My state',`<p>${(s1+s2+s3).trim()}</p>`)}
   // questions, most specific first
   const q=[],plan=PROT[settings.plan[(pd(day).getDay()+6)%7]];
   if(B.length&&!B.some(m=>PROT[m.protein]===plan))q.push(`The plan said ${plan.n.toLowerCase()}; I had ${[...new Set(B.map(m=>PROT[m.protein]?.n.toLowerCase()))].join(' and ')}. A choice, or what was on hand?`);
   if(tone==='red')q.push('What pushed the day over: a bigger meal, extra snacks, or eating late?');
-  if(tone===''&&kc<tg*.8)q.push('Was I short on time or appetite today, or did something get skipped?');
-  if(fx)q.push(`Where would the missing ${fi(short)} g of protein have fit most easily?`);
+  if(tone===''&&kc<tg*.8&&!going)q.push('Was I short on time or appetite today, or did something get skipped?');
+  if(fx)q.push(going?`Which meal will bring the last ${fi(short)} g of protein?`:`Where would the missing ${fi(short)} g of protein have fit most easily?`);
   if(gap)q.push(`What got in the way between ${hm(gap.a)} and ${hm(gap.b)}? Could a planned snack bridge it?`);
   if(late.length)q.push(`Was the food at ${hm(Date.parse(late[0].time))} hunger, or habit?`);
   if(!f7&&n7===7)q.push('Which day this week can I fit in salmon or sardines?');
@@ -1402,7 +1405,7 @@ function review(day){
 function reviewForm(day){
   const D=rvDays();if(!D.length)return toast('No meals to review yet');
   day=D.includes(day)?day:rvDefault();const i=D.indexOf(day);
-  openModal(`<div class="rvh"><h3>Daily review · ${pd(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</h3>
+  openModal(`<div class="rvh"><h3>Daily review · <span class="ui-nb">${pd(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span></h3>
     <button class="btn" data-act="rvgo" data-v="${D[i-1]||''}" ${i>0?'':'disabled'} aria-label="Previous day with meals">&lt;</button><button class="btn" data-act="rvgo" data-v="${D[i+1]||''}" ${i<D.length-1?'':'disabled'} aria-label="Next day with meals">&gt;</button></div>
     <div id="rvb">${review(day)}</div>
     <div class="mact"><button class="btn" data-act="rvcopy">Copy</button><div class="sp"></div><button class="btn pri" data-act="close">Done</button></div>`);
@@ -1437,8 +1440,8 @@ function demoData(){
   for(let k=364;k>=0;k--){
     const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-k);
     const at=(h,m,span)=>{const t=new Date(d);t.setHours(h,m+Math.floor(rnd()*span));return t.toISOString()};
-    const quick=(time,[name,kcal,p,c,f,fib],note='')=>meals.push({id:uid(),time,kind:'quick',name,kcal,p,c,f,fib,note});
-    const bowl=(time,protein)=>meals.push({id:uid(),time,kind:'bowl',servings:1,protein,milk:rnd()<.85,omit:rnd()<.1?['avocado']:[],note:''});
+    const quick=(time,[name,kcal,p,c,f,fib],note='')=>meals.push({id:'smp'+uid(),time,kind:'quick',name,kcal,p,c,f,fib,note});
+    const bowl=(time,protein)=>meals.push({id:'smp'+uid(),time,kind:'bowl',servings:1,protein,milk:rnd()<.85,omit:rnd()<.1?['avocado']:[],note:''});
     const m=d.getMonth(),dd=d.getDate(),wd=d.getDay(),am=1+(8-new Date(d.getFullYear(),7,1).getDay())%7;
     if(k&&rnd()<.03)continue;   // a day nothing got logged
     // the week away (TRAINING's and JOURNAL's too): eating out three times a day
@@ -1469,6 +1472,13 @@ function demoData(){
   // built around, so the demo's calendar isn't all 'over'. A target you've set yourself is left alone
   if(settings.kcal===2000)settings.kcal=2500;
 }
+// the sample taken out again (UI.sampled, ARCHITECTURE.md 2oo): its meals; mine stay, and so does the calorie target it
+// set once meals of mine have counted toward it. Returns the way back
+UI.sampled({app:'nutrition',what:['meal','meals'],close:()=>closeModal(),take(){
+  const x=UI.sampleIn('nutrition',meals),L=meals.filter(m=>x.ids.has(m.id)),k=settings.kcal,show=()=>{S.range='all';S.sel=null;S.x={};S.page=1;save();render()};
+  meals=meals.filter(m=>!x.ids.has(m.id));if(!x.own&&k===2500)settings.kcal=2000;show();
+  return()=>{const has=new Set(meals.map(m=>m.id));meals=[...L.filter(m=>!has.has(m.id)),...meals];settings.kcal=k;show()};
+}});
 
 /* ---------- events ---------- */
 $('#fKind').onchange=e=>{S.kind=e.target.value;S.page=1;render()};
@@ -1530,16 +1540,31 @@ document.addEventListener('click',e=>{
       milk:$('#s_milk').value,portion:Math.max(2,+$('#s_portion').value||4.5),fishTarget:Math.max(0,+$('#s_fish').value||0)});save();closeModal();render();toast('Settings saved')},
     icsv:()=>$('#i_file').click(),sync:()=>{closeModal();document.getElementById('isx-sync')?.click()},
     demo:()=>{demoData();save();closeModal();S.range='all';S.sel=null;S.page=1;render();toast('Sample data loaded')},
-    clear:()=>UI.confirm({title:'Delete all meals?',body:'Every meal on this device is deleted. Export a CSV first if you want a backup.',ok:'Delete all',danger:true})
+    clear:()=>UI.confirm({title:'Delete all meals?',body:`Every meal is deleted${window.ISXSync?.state==='ok'?', on your other devices too':' from this device'}. Export a CSV first if you want a backup.`,ok:'Delete all',danger:true})
       .then(ok=>{if(ok){meals=[];save();closeModal();render()}})
   };
   A[b.dataset.act]?.();
 });
 
+// TODAY's plan card: the next meal for each part of the day (the hour decides how many bowls still make sense), one row
+// when they all say the same. The part of the day you're in is worked out as of now, like the card; the others as of
+// their start. save() asks for a rebuild
+UI.planner('nutrition',[K.m,K.s],()=>{
+  const now=new Date(),h=now.getHours();
+  const dT={p:0,c:0,f:0,kcal:0};meals.filter(m=>dayOf(m)===today()).forEach(m=>{const t=NM(m).t;for(const k in dT)dT[k]+=t[k]||0}),dayT=dT.kcal?dT:null;
+  const R=[[4,11],[11,15],[15,21],[21,4]].map(([h0,h1])=>{const d=new Date(now);if(!(h0<h1?h>=h0&&h<h1:h>=h0||h<h1))d.setHours(h0,0,0,0);
+    // art: the next meal's protein, carbs and fat ring, for TODAY's plan; with no meal to suggest, the day's so far
+    const N=nextMeal(d),a=N.items?.[0],at=a?(a.kind==='bowl'?nutMeal(a).t:a.c!=null&&a.f!=null?a:null):dayT;
+    // a suggestion to eat now gets TODAY's button to log it in one tap (btn: the button's words); with nothing to
+    // suggest it's + Food, for what you did eat (it was a Start that opened a sheet with only Close in it)
+    return{title:N.title,sub:N.sub,...a&&N.state==='eat'?{act:'eatnext',btn:'Log it'}:{act:'quick',btn:'Food'},h0,h1,...N.done?{done:true}:{},art:at?nmArt(at):undefined}});
+  return R.every(r=>r.title===R[0].title&&r.sub===R[0].sub)?[{...R[0],h0:undefined,h1:undefined}]:R;
+});
+// (registered before the first paint, so Up next is today's from the start (ui.js upNext))
 render();
 // another ISIONXXX app can send you straight to an action here (REWIRE's LOG buttons): #do=<action> or a message
 // 'today' (from TODAY's rings and timeline): drop any card filters and show just today, as a chip you can clear
-function doAct(a){if(!/^\w+$/.test(a||''))return;if(a==='next')return nextForm();if(a==='eatnext')return logNext(0);if(a==='today'){const t=new Date();S.x={};S.sel=today();S.month=new Date(t.getFullYear(),t.getMonth(),1);S.page=1;render();return}const b=document.querySelector(`[data-a="${a}"],[data-act="${a}"]`);if(b)b.click()}
+function doAct(a){if(!/^\w+$/.test(a||''))return;if(a==='next')return nextForm();if(a==='eatnext')return logNext(0);if(a==='quick')return quickForm();if(a==='today'){const t=new Date();S.x={};S.sel=today();S.month=new Date(t.getFullYear(),t.getMonth(),1);S.page=1;render();return}const b=document.querySelector(`[data-a="${a}"],[data-act="${a}"]`);if(b)b.click()}
 // TODAY's Settings › Sample data (ISIONXXX ARCHITECTURE.md 2w): TODAY has asked already, so the sample loads without asking
 // again, then this app says so (TODAY redraws once every app has)
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.isx==='do')doAct(e.data.act);
@@ -1552,11 +1577,13 @@ function heroToday(){
   // kcal per logged day over every meal (the Calories card leaves out the meal kind too), with the range filter's own
   // periods, so each tile is the figure the card shows once the tile switches the dashboard to that range
   const D={},P={};meals.forEach(m=>{const d=dayOf(m),x=NM(m).t;D[d]=(D[d]||0)+(x.kcal||0);P[d]=(P[d]||0)+(x.p||0)});
-  const per=r=>{const[a,b]=range(null,r),k=Object.keys(D).filter(d=>d>=a&&d<=b);return{n:k.length,av:k.length?k.reduce((s,d)=>s+D[d],0)/k.length:0,ok:k.filter(d=>kres(D[d])==='ok').length}};
+  // and j, the days to judge: today isn't one until it's on target or over. Until then it's still being eaten, not a miss
+  const per=r=>{const[a,b]=range(null,r),k=Object.keys(D).filter(d=>d>=a&&d<=b),j=k.filter(d=>d!==t||kres(D[d])!=='under');
+    return{n:k.length,av:k.length?k.reduce((s,d)=>s+D[d],0)/k.length:0,j:j.length,ok:j.filter(d=>kres(D[d])==='ok').length}};
   const td=per('today'),wk=per('week'),mo=per('month'),yr=per('year'),kc=D[t]||0,p=P[t]||0,left=tg-kc,pl=settings.protein-p;
   const tone=v=>({ok:'pos',over:'neg'})[kres(v)]||'';   // the calendar's rule: green within 10%, red more than 10% over, under stays neutral
   const tile=(k,label,x,sub)=>({label,value:x.n?fi(x.av):'—',tone:x.n?tone(x.av):'',sub,attrs:{'data-act':'rng','data-v':k,'aria-label':`${label}: ${x.n?fi(x.av)+' kcal'+(k==='today'?'':' a logged day'):'nothing logged'}. Show ${label.toLowerCase()} below`},on:S.range===k});
-  const days=x=>x.n?`${x.ok} of ${x.n} day${x.n===1?'':'s'} on target`:'nothing logged';
+  const days=x=>!x.n?'nothing logged':x.j?`${x.ok} of ${x.j} day${x.j===1?'':'s'} on target`:'today so far';
   return UI.hero({key:'fuel',title:'Today',sub:!T.length?'Nothing logged yet today':kres(kc)==='ok'?'On target ✓':left<0?`${fi(-left)} kcal over`:`${fi(left)} kcal left${pl>0?` · ${fi(pl)} g protein to go`:' · protein done ✓'}`,
     stats:[tile('today','Today',td,`of ${fi(tg)} · ${fi(p)} g protein`),tile('week','Week',wk,days(wk)),tile('month','Month',mo,days(mo)),tile('year','Year',yr,days(yr))],
     action:{label:'▶ Cook',act:'cook'},
@@ -1565,19 +1592,6 @@ function heroToday(){
 // a draw in the same run of code as a dialog's close() (a form's Save) is made right after the next frame, the
 // frame that shows the form leaving (UI.held, ARCHITECTURE.md 2b)
 {const r0=render;render=function(...a){if(UI.held?.(()=>render.apply(this,a),r0))return;r0.apply(this,a);UI.animate($('#app'));UI.animate($('#top'),{onDone:l=>toast(`${l.join(' + ')} target hit ✓`)})};UI.animate($('#top'));UI.animate($('#app'))}
-// TODAY's plan card: the next meal for each part of the day (the hour decides how many bowls still make sense), one row
-// when they all say the same. The part of the day you're in is worked out as of now, like the card; the others as of
-// their start. save() asks for a rebuild
-UI.planner('nutrition',[K.m,K.s],()=>{
-  const now=new Date(),h=now.getHours();
-  const dT={p:0,c:0,f:0,kcal:0};meals.filter(m=>dayOf(m)===today()).forEach(m=>{const t=NM(m).t;for(const k in dT)dT[k]+=t[k]||0}),dayT=dT.kcal?dT:null;
-  const R=[[4,11],[11,15],[15,21],[21,4]].map(([h0,h1])=>{const d=new Date(now);if(!(h0<h1?h>=h0&&h<h1:h>=h0||h<h1))d.setHours(h0,0,0,0);
-    // art: the next meal's protein, carbs and fat ring, for TODAY's plan; with no meal to suggest, the day's so far
-    const N=nextMeal(d),a=N.items?.[0],at=a?(a.kind==='bowl'?nutMeal(a).t:a.c!=null&&a.f!=null?a:null):dayT;
-    // a suggestion to eat now gets TODAY's button to log it in one tap (btn: the button's words)
-    return{title:N.title,sub:N.sub,act:a&&N.state==='eat'?'eatnext':'next',...a&&N.state==='eat'?{btn:'Log it'}:{},h0,h1,...N.done?{done:true}:{},art:at?nmArt(at):undefined}});
-  return R.every(r=>r.title===R[0].title&&r.sub===R[0].sub)?[{...R[0],h0:undefined,h1:undefined}]:R;
-});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
