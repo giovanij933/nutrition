@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-NrlYJ5PAPEok0FEbNmgUxHHKCtUNs9hRN4ysMDjBohQ='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-A7ET+FAt34tc4yTBbPTn8m44gZudB9oEqzK6weHQKG0='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -65,7 +65,7 @@ body ::selection{background:var(--accent);color:var(--on-accent)}
 .card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
 .ban{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:16px;margin-bottom:12px;flex-wrap:wrap;border-color:var(--border)}
 .bd{padding:16px;flex:1;display:flex;flex-direction:column}
-.ft{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;font-size:11px;color:var(--mu);gap:10px;flex-wrap:wrap;align-items:center}
+.ft{border-top:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;font-size:11px;color:var(--mu);gap:10px;flex-wrap:wrap;align-items:center}
 .card h3,.ban h2{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:12px}
    /* the empty device's banner is the page's first section: h2 */
 .lbl{font-size:12px;color:var(--mu)}
@@ -85,7 +85,8 @@ body ::selection{background:var(--accent);color:var(--on-accent)}
 .pday{background:var(--cell);border:1px solid var(--line);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .pday.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .pdn{font-size:12px;color:var(--mu)}
-.pp{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--tx);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 6px;font-size:10px;letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--tx);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 6px;font-size:10px;letter-spacing:.02em;max-width:100%;position:relative;white-space:nowrap}
+.pp>span{display:block;overflow:hidden;text-overflow:ellipsis}
 .pst{font-size:10px;min-height:12px;display:flex;gap:3px;align-items:center}.pst i{width:7px;height:7px;display:inline-block}
 
 /* next meal: what to eat next, under the Today card */
@@ -136,7 +137,7 @@ body ::selection{background:var(--accent);color:var(--on-accent)}
 
 /* coverage */
 .ev h4{font-size:11px;color:var(--mu);font-weight:400;margin:12px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
-.ev h4:first-of-type{border:0;padding-top:0;margin-top:0}
+.ev h4:first-of-type{border:0;padding-top:0;margin-top:12px}
 .er{display:flex;align-items:center;padding:5px 0;gap:2px}
 .er span{flex:1}.er b{margin-right:8px;text-align:right;font-weight:600}
 .q{width:14px;height:14px;border:1px solid var(--line2);font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);font-style:normal;flex:none;cursor:help}
@@ -150,7 +151,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0 8px}
 .ks{display:flex;gap:22px;flex-wrap:wrap}
 .ks div{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
 .ks b{font-size:13px;color:var(--tx);letter-spacing:0;text-transform:none}
-.radar{width:100%;max-width:230px;height:auto;margin:0 auto;display:block}
+.radar{width:100%;max-width:300px;height:auto;margin:0 auto;display:block}
 svg text{font-family:var(--f)}
 
 /* table */
@@ -164,7 +165,7 @@ th{font-size:12px;font-weight:500;color:var(--mu)}
 td .acts button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center}
 td .acts button:hover{background:var(--fill);color:var(--accent-text)}
 .acts svg{width:19px;height:19px}
-.th{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 4px}   /* title on the same line as every other card title */
+.th{display:flex;align-items:flex-start;gap:12px;padding:0 0 4px}   /* title on the same line as every other card title */
 .th h3{margin:0;flex:1}
 /* pager: same as the other apps (MIND's .calf) */
 .calf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -203,14 +204,17 @@ html body .qrec .chip{min-height:44px;min-width:0;display:flex;align-items:cente
    grams, then a tile per nutrient lit by how much of a day's need it covers (solid 20%+, light 10–19%) */
 .nm-ring{display:block;flex:none}.nm-ring .nm-rt{stroke:var(--track)}.nm-ring .nm-rp{stroke:var(--accent)}.nm-ring .nm-rc{stroke:var(--info)}.nm-ring .nm-rf{stroke:var(--secondary)}
 .nm-ring text{text-anchor:middle;font-family:var(--f)}.nm-ring .nm-k{font-size:8px;font-weight:700;fill:var(--text-primary)}.nm-ring .nm-u{font-size:3.6px;letter-spacing:.06em;fill:var(--text-secondary)}
-.nm-top{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0 16px}.nm-leg{display:grid;gap:6px;font-size:14px}.nm-leg span{display:flex;align-items:center;gap:8px}
+.nm-top{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0 16px}.nm-leg{display:grid;gap:6px;font-size:14px}.nm-leg>span{display:flex;align-items:center;gap:8px}
 .nm-leg i{width:10px;height:10px;border-radius:3px;flex:none}.nm-key{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mu);margin:0 0 10px}.nm-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .nm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}.nm-tile{border-radius:10px;padding:7px 8px;background:var(--track);font-size:11px;line-height:1.3;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere}
 .nm-tile b{display:block;font-size:15px;color:var(--text-primary)}.nm-tile.nm-p{background:var(--accent);color:var(--on-accent)}.nm-tile.nm-p b{color:var(--on-accent)}.nm-tile.nm-s{background:color-mix(in srgb,var(--accent) 30%,var(--track));color:var(--text-primary)}
 .nm-l{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;line-height:1.45}.nm-l dt{padding-top:2px;color:var(--text-secondary);font-size:12px}.nm-l dd{margin:0;color:var(--text-primary)}
-.qrec .chip:has(.qn){justify-content:flex-start;gap:9px}.qrec .chip .qn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}.qrec .chip .qn>span{max-width:100%}.qrec .chip .qn em{font-size:11px}.nmc{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
-/* a long name ends in "…" beside its ring, rather than being cut mid-letter (2ff) */
-@media(max-width:640px){.nmc{display:flex;min-width:0;max-width:100%}.nmc>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.qrec .chip:has(.qn){justify-content:flex-start;gap:9px}.qrec .chip .qn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}.qrec .chip .qn>span{max-width:100%;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.qrec .chip .qn em{font-size:11px}.nmc{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+/* a long name goes on under itself, beside its ring, like the other logs' names */
+@media(max-width:1000px){.nmc{display:flex;min-width:0;max-width:100%}.nmc>span:last-child{min-width:0;overflow-wrap:anywhere}
+  /* a bowl's carb and vegetables show whole or not at all ("– av…" told nobody anything); what was left out is on its second line */
+  .nmc>span:last-child:has(.pill){display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;height:28px;line-height:28px}.nmc .pill{line-height:1.5}.nmc .mu{font-size:13px}.nmc .om{display:none}
+  html body table.ui-lg td.la .acts button[data-act=info]{margin-top:-3px;margin-bottom:-3px}}   /* the i keeps its 36 px target without making its row taller */
 .nm-ib{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 6px;margin:-12px 0;cursor:pointer;color:var(--accent-text);font-size:12px}
 .nm-ib:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}.nm-i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font:600 11px/1 var(--f);letter-spacing:0}
 .ns .nm-ring{align-self:center}#gd{color:var(--tx);padding:20px;width:min(560px,calc(100vw - 24px))}#gd h3{margin:0 0 14px;font-size:13px;letter-spacing:.06em;color:var(--text-primary)}#gd .mact{margin-top:18px}
@@ -233,8 +237,8 @@ html body .qrec .chip{min-height:44px;min-width:0;display:flex;align-items:cente
 .stp>div{flex:1}
 .tmr{border:1px solid var(--line2);padding:3px 8px;font-size:11px;white-space:nowrap;align-self:flex-start;letter-spacing:.03em}
 .tmr:hover{border-color:var(--accent);color:var(--accent-text)}
-.ns{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mu);background:var(--bg);border:1px solid var(--line);padding:10px 12px}.ns b{color:var(--tx);display:block;font-size:13px;letter-spacing:0;text-transform:none}
-.tip{color:var(--mu);border:1px solid var(--line);border-left:2px solid var(--info);padding:10px 12px;margin-top:14px;line-height:1.5}
+.ns{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mu);background:var(--fill);border-radius:16px;padding:12px 14px}.ns b{color:var(--tx);display:block;font-size:13px;letter-spacing:0;text-transform:none}
+.tip{color:var(--mu);background:var(--fill);border-radius:16px;padding:12px 14px;margin-top:14px;line-height:1.5}
 pre.gl{white-space:pre-wrap;font:12px/1.6 var(--f);background:var(--bg);border:1px solid var(--line);padding:12px;margin-top:12px}
 /* daily review: a script to read top to bottom */
 .box.rvd{max-width:680px}
@@ -298,14 +302,15 @@ pre.gl{white-space:pre-wrap;font:12px/1.6 var(--f);background:var(--bg);border:1
 .ks .pick:hover,.ks .pick.on,.ks .pick.on b,.wl .pick:hover{color:var(--accent-text)}.wl .pick{border-bottom:1px dotted var(--line2)}.wl .pick.on{color:var(--accent-text);border-color:var(--accent)}
 .chart .off,.cell.off{opacity:.25}.chart .hit{fill:transparent}.chart .hit.pick:hover{fill:var(--accent-soft)}.chart .hit.on{fill:var(--accent-soft)}
 .radar text.pick:hover,.radar text.on{fill:var(--accent)}.radar text.off{opacity:.4}
-.xf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px}
+.wvn{margin:6px 0 12px;font-size:15px;line-height:1.4}
+.xf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px}.xf[hidden]{display:none}
 .xf span{color:var(--mu);font-size:12px;margin-right:2px}
 .xf button{border:1px solid var(--accent);color:var(--accent-text);padding:5px 8px;font-size:12px}.xf button b{font-weight:600}.xf .clr{border-color:var(--line2);color:var(--mu)}
 h1.brand{margin:0}
 .cell span{color:var(--text-secondary)}
 /* touch screens: the cook sheet's servings stepper and step timers, the checkbox rows, and the week plan's protein pills,
    big enough for a thumb (after the rules they resize) */
-@media (pointer:coarse){.step button{width:44px;height:44px}.tmr{padding:10px 12px}:is(.ing,.ck) label{min-height:36px;align-items:center}.pday .pp{padding-top:9px;padding-bottom:9px}.wl .pick{display:inline-block;padding-top:10px;padding-bottom:10px}}
+@media (pointer:coarse){.step button{width:44px;height:44px}.tmr{padding:10px 12px}:is(.ing,.ck) label{min-height:36px;align-items:center}.pday .pp::after{content:'';position:absolute;inset:-36px -7px -22px}.wl .pick{display:inline-block;padding:10px 0;margin:-10px 0;border:0;text-decoration:underline dotted var(--line2);text-underline-offset:4px}}
 .cell.on span,.cell.on small{color:var(--tx)}
 </style>
 </head>
@@ -452,7 +457,7 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.setA
 // a number that can't be read: a whole-number field the browser couldn't parse, or a decimal one (a text field, so a
 // phone's pad can type its own decimal mark: ui.js turns a comma into the point) that isn't a number
 const badNum=()=>{const b=[...document.querySelectorAll('#mbox input[type=number],#mbox input[inputmode=decimal]')].find(i=>i.type==='number'?i.validity.badInput:i.value.trim()!==''&&isNaN(+i.value));if(b){b.focus();toast('That number can\'t be read: use digits and a point, like 1.5')}return!!b};
-const CV={grn:'var(--g)',red:'var(--r)',amb:'var(--a)','':'transparent'};
+const CV={grn:'var(--g)',red:'var(--r)',amb:'var(--a)','':'var(--border)'};
 const covCls=(p,lim)=>lim?(p<=100?'grn':p<=130?'amb':'red'):(p>=100?'grn':p>=70?'amb':'red');
 const add=(a,b)=>{for(const k in b)a[k]=(a[k]||0)+b[k];return a};
 const FR=[[0,''],[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞'],[1,'']];
@@ -587,13 +592,13 @@ function bars(vals,{labels,tgt,at}={}){
   if(!vals.length||!Math.max(...vals))return'<div class="empty">No data in range</div>';
   const R=!labels&&vals.length>60?cols(vals.length,60):null,k=R?Math.ceil(vals.length/60):1;
   if(R)vals=R.map(([a,b])=>vals.slice(a,b).reduce((s,v)=>s+v,0)/(b-a));
-  const W=400,H=200,p=labels?28:16,mx=Math.max(1,...vals,(tgt||0)*1.1),n=vals.length,slot=(W-20)/n,bw=Math.min(slot*.7,300),id='b'+uid(),Y=v=>H-p-v/mx*(H-p-12);
+  const W=400,H=200,p=16,mx=Math.max(1,...vals,(tgt||0)*1.1),n=vals.length,slot=(W-20)/n,bw=Math.min(slot*.7,300),id='b'+uid(),Y=v=>H-p-v/mx*(H-p-12);
   const M=at?(R?R.map(([a,b],j)=>({i0:j,i1:j+1,m:at(a,b)})):cols(n,60).map(([i0,i1])=>({i0,i1,m:at(i0,i1)}))):[],mOf=i=>M.find(c=>i>=c.i0&&i<c.i1)?.m;
   const rects=vals.map((v,i)=>{const x=10+i*slot+(slot-bw)/2,y=Y(v),m=mOf(i);
-    return`<rect${m&&m.off?' class="off"':''} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-p-y).toFixed(1)}" style="fill:var(--accent)"/>${labels?`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--text-secondary)">${labels[i]}</text>`:''}`}).join('');
+    return`<rect${m&&m.off?' class="off"':''} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-p-y).toFixed(1)}" style="fill:var(--accent)"/>`}).join('');
   const hits=M.map(({i0,i1,m})=>m&&hit({...m,on:0,d:`M${(10+i0*slot).toFixed(1)} 0h${((i1-i0)*slot).toFixed(1)}v${H}h-${((i1-i0)*slot).toFixed(1)}z`})).join('');
-  return`<svg class="chart" viewBox="0 0 ${W} ${H}" ${labels?'':'preserveAspectRatio="none"'}>${rects}${hits}
-    ${tgt?`<line x1="6" x2="${W-6}" y1="${Y(tgt).toFixed(1)}" y2="${Y(tgt).toFixed(1)}" style="stroke:var(--secondary)" stroke-dasharray="4 4" ${labels?'':'vector-effect="non-scaling-stroke"'}/>`:''}</svg>${R?`<div class="mu" style="font-size:11px;margin-top:6px">Each bar averages ${k} days</div>`:''}`;
+  return`<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${rects}${hits}
+    ${tgt?`<line x1="6" x2="${W-6}" y1="${Y(tgt).toFixed(1)}" y2="${Y(tgt).toFixed(1)}" style="stroke:var(--secondary)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`:''}</svg>${labels?`<div class="ui-xl wks">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`:''}${R?`<div class="mu" style="font-size:11px;margin-top:6px">Each bar averages ${k} days</div>`:''}`;
 }
 // pick[i] = {f:'key:value', title}: the label becomes a cross-filter, bright when chosen, the others dim
 function radar(labels,raw,pick=[]){
@@ -626,12 +631,12 @@ function planHTML(){
   const mon=monday(today()),t=today(),N=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const cells=N.map((n,i)=>{const d=addDays(mon,i),p=settings.plan[i],lg=meals.filter(m=>m.kind==='bowl'&&dayOf(m)===d);
     return`<div class="pday${d===t?' today':''}"><div class="pdn">${n} <span class="mu" style="font-weight:400">${pd(d).getDate()}</span></div>
-      <button class="pp" data-act="cycle" data-v="${i}" style="--c:${PROT[p].col}" title="Tap to change">${PROT[p].n}</button>
+      <button class="pp" data-act="cycle" data-v="${i}" style="--c:${PROT[p].col}" title="Tap to change"><span>${PROT[p].n}</span></button>
       <div class="pst">${lg.length?lg.map(m=>`<i style="background:${PROT[m.protein].col}" title="${PROT[m.protein].n}"></i>`).join('')+'<span class="grn">✓</span>':d<t?'<span class="mu">—</span>':''}</div></div>`}).join('');
   const fp=settings.plan.filter(p=>PROT[p].fish).length,fc=fp>=settings.fishTarget?'grn':'amb';
   return`<div class="card"><div class="bd"><h3 style="margin-bottom:6px">This week's rotation</h3><div class="lbl" style="margin-bottom:16px">Tap a day to change its planned protein. Dots show what you actually logged.</div>
     <div class="pdays">${cells}</div></div>
-    <div class="ft"><span>Fish meals planned: <b class="${fc}">${fp}</b> / ${settings.fishTarget} target <span class="mu">· only salmon &amp; sardines add EPA/DHA</span></span>
+    <div class="ft"><span>${UI.segs([`Fish meals planned: <b class="${fc}">${fp}</b> / ${settings.fishTarget} target`,'only salmon &amp; sardines add EPA/DHA'])}</span>
     <span style="display:flex;gap:8px"><button class="btn" data-act="grocery">Grocery list</button><button class="btn" data-act="cook">&#9654; Cook today's bowl</button></span></div></div>`;   // plain: the header's Cook, always on screen here, is the main one
 }
 // when each carb and vegetable pair was last cooked: the day of the newest bowl made with it
@@ -757,7 +762,7 @@ function nextMeal(at=new Date()){
 let NX=null,NXD;   // NXD: whether the day was on target at the last draw, so the bloom marks the log that gets it there
 function nextRows(N){
   return N.items.length?`<ol class="nxl">${N.items.map((x,i)=>`<li><span class="nxw">${!i?cap1(N.when.replace('at ','')):x.kind==='bowl'?'Tonight':'Then'}</span>
-    <div class="nxm"><b>${esc(x.kind==='bowl'?bn(x.protein):x.name+(x.n>1?' ×'+x.n:''))}</b><small>${esc(x.detail)}</small></div><span class="nxv">${fi(x.kcal)} kcal · ${fi(x.p)} g protein</span>
+    <div class="nxm"><b>${esc(x.kind==='bowl'?bn(x.protein):x.name+(x.n>1?' ×'+x.n:''))}</b><small>${UI.dots(esc(x.detail))}</small></div><span class="nxv">${fi(x.kcal)} kcal · ${fi(x.p)} g protein</span>
     <span class="nxa">${x.kind==='bowl'?`<button class="btn" data-act="nxbowl" data-v="${i}">Log it</button><button class="btn${i?'':' go'}" data-act="nxcook" data-v="${i}">Cook</button>`
       :`<button class="btn${i?'':' go'}" data-act="nxfood" data-v="${i}">Log it</button>`}</span></li>`).join('')}</ol>`:'';
 }
@@ -807,14 +812,14 @@ function weightHTML(){
   // average calories over the same two weeks, on days with meals logged
   const K={};meals.forEach(m=>{const d=dayOf(m);if(d>since(14)&&d<=t)K[d]=(K[d]||0)+(NM(m).t.kcal||0)});
   const kv=Object.values(K),k14=av(kv),last=W.at(-1),W30=W.filter(x=>x.d>since(30)).map(x=>x.w),lo=W30.length?Math.min(...W30)*.99:0;
-  const say=rate==null?'Weigh in on TODAY for two weeks to see your trend.':Math.abs(rate)<(U==='kg'?.1:.2)?'Holding steady':`${rate<0?'Losing':'Gaining'} about ${fnum(r1(Math.abs(rate)))} ${U} / week`;
+  const say=rate==null?'':Math.abs(rate)<(U==='kg'?.1:.2)?'Holding steady':`${rate<0?'Losing':'Gaining'} about ${fnum(r1(Math.abs(rate)))} ${U} / week`;
   return`<div class="grid gm">
-  <div class="card"><div class="bd"><div class="eqh"><div><h3>Body weight</h3><div class="big" style="font-size:20px">${fnum(r1(last.w))} <span class="mu" style="font-size:12px;font-weight:500">${U} · ${fdate(last.d)}</span></div><div class="lbl" style="margin-top:4px">From your morning check-in · last 30 days</div></div>
+  <div class="card"><div class="bd"><div class="eqh"><div><h3>Body weight</h3><div class="big">${fnum(r1(last.w))} <span class="mu" style="font-size:12px;font-weight:500">${U} · ${last.d>since(300)?fmd(last.d):fdate(last.d)}</span></div><div class="lbl" style="margin-top:4px">From your morning check-in · last 30 days</div></div>
     <div class="ks"><div>7-day avg<b>${w7!=null?fnum(r1(w7)):'—'}</b></div><div>Week change<b class="${rate==null?'':rate<0?'grn':''}">${rate==null?'—':(v=>(v>0?'+':v<0?'−':'')+fnum(Math.abs(v)))(r1(rate))}</b></div><div>Weigh-ins<b>${W30.length}</b></div></div></div>
-    ${W30.length>1?area(W30.map(w=>r1(w-lo)),'var(--info)',0,(i0,i1)=>{const P=W.filter(x=>x.d>since(30)).slice(i0,i1);return{title:P.length>1?`${fmd(P[0].d)} – ${fmd(P.at(-1).d)}`:`${fmd(P[0].d)}: ${fnum(r1(P[0].w))} ${U}`}}):'<div class="empty">Add your weight at check-in on TODAY</div>'}</div></div>
-  <div class="card"><div class="bd"><h3>Weight vs calories</h3><div class="lbl">Last 2 weeks</div><div class="big" style="font-size:20px">${say}</div>
+    ${W30.length>1?area(W30.map(w=>r1(w-lo)),'var(--info)',0,(i0,i1)=>{const P=W.filter(x=>x.d>since(30)).slice(i0,i1);return{title:P.length>1?`${fmd(P[0].d)} – ${fmd(P.at(-1).d)}`:`${fmd(P[0].d)}: ${fnum(r1(P[0].w))} ${U}`}}):`<div class="empty">${W30.length?'One weigh-in so far':'Add your weight at check-in on TODAY'}</div>`}</div></div>
+  <div class="card"><div class="bd"><h3>Weight vs calories</h3><div class="lbl">Last 2 weeks</div>${say?`<div class="big" style="font-size:20px">${say}</div>`:'<p class="wvn">Weigh in on TODAY and log your meals for two weeks, and this shows how your weight follows what you eat.</p>'}
     ${lr(ACC,'Average intake',k14!=null?`${fi(k14)} kcal`:'—')}${lr('var(--secondary)','Your target',`${fi(settings.kcal)} kcal`)}${lr('var(--b)','Days with meals logged',`${kv.length} / 14`)}
-    <div class="lbl" style="margin-top:10px">${rate==null||k14==null?'Needs two weeks of weigh-ins and logged meals.':Math.abs(rate)<(U==='kg'?.1:.2)?`About ${fi(k14)} kcal a day keeps you at this weight.`:`Each ${U==='kg'?'0.5 kg':'1 lb'} a week is roughly ${U==='kg'?'550':'500'} kcal a day ${rate<0?'below':'above'} what you burn.`}</div></div></div>
+    ${rate==null?'':`<div class="lbl" style="margin-top:10px">${k14==null?'Log your meals to see what you ate next to it.':Math.abs(rate)<(U==='kg'?.1:.2)?`About ${fi(k14)} kcal a day keeps you at this weight.`:`Each ${U==='kg'?'0.5 kg':'1 lb'} a week is roughly ${U==='kg'?'550':'500'} kcal a day ${rate<0?'below':'above'} what you burn.`}</div>`}</div></div>
   </div>`;
 }
 // the Calories card sets the meal kind and milk filters, so it leaves them out (stK)
@@ -871,7 +876,7 @@ function weekRev(){
     q.push('One thing to repeat next week. One thing to cut.');
     return {week:`I logged <b>${pl(L0.length,'day')}</b>: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`,
       context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day${left?'. So far this week':', so this week'} I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
-      days,good,look,more:tops.length?[['What I ate most',`<p>${tops.map(([n,c])=>`${esc(n)} <b>×${c}</b>`).join(' · ')}.</p>`]]:[],questions:q};
+      days,good,look,more:tops.length?[['What I ate most',`<p>${tops.map(([n,c])=>`${esc(n)}\u00a0<b>×${c}</b>`).join(', ')}.</p>`]]:[],questions:q};
   }});
 }
 function calendarHTML(){
@@ -893,7 +898,7 @@ function calendarHTML(){
       h+=`<div class="cell${v?' on '+kc(v.kcal):''}${v&&cr&&kc(v.kcal)!==cr?' off':''}${k>tk?' fut':''}${S.sel===k?' sel':''}" role="button" tabindex="0" aria-pressed="${S.sel===k}" data-act="day" data-v="${k}"${v?` title="${esc(`${fmd(k)}: ${fi(v.kcal)} kcal · ${fi(v.p)} g protein — click to show this day`)}"`:''}>
         <span>${d.getDate()}</span>${v?`<b>${fi(v.kcal)}</b><small>${fi(v.p)}g P</small><div class="cdots">${v.dots.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:''}</div>`;
     }
-    h+=`<div class="cell wk">${wd?`<b class="${{ok:'grn',over:'red'}[kc(wk/wd)]||''}">${fi(wk/wd)}</b><small>avg · <span class="${wf?'grn':''}">${wf} fish</span></small>`:''}</div>`;
+    h+=`<div class="cell wk">${wd?`<b class="${{ok:'grn',over:'red'}[kc(wk/wd)]||''}">${fi(wk/wd)}</b><small>avg<span class="cx"> · </span><span class="${wf?'grn':''}">${wf} fish</span></small>`:''}</div>`;
   }
   // the frame every app's calendar shares: on target and over at the right of the title (each one a filter), the rest in
   // the line under the month's buttons
@@ -920,11 +925,11 @@ function coverageHTML(st){
 // the daily charts leave out the selected day (stD), so every day stays clickable and the chosen one stays bright;
 // their big numbers follow the selection. The Rotation mix sets protein and fish, so it leaves those out (stR)
 function chartsHTML(st,F,stD,stR){
-  const rt=`${fdate(st.from)} - ${fdate(st.to)}`,kc=stD.ds.map(d=>d.t.kcal||0),pr=stD.ds.map(d=>d.t.p||0),fb=stD.ds.map(d=>d.t.fib||0);
+  const rt=`${fdate(st.from)} – ${fdate(st.to)}`,kc=stD.ds.map(d=>d.t.kcal||0),pr=stD.ds.map(d=>d.t.p||0),fb=stD.ds.map(d=>d.t.fib||0);
   const res={ok:'on target',over:'over target',under:'under target'},nb=PKEYS.reduce((a,p)=>a+stR.rot[p],0),pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   const ks=(f,label,v,cls='',tip)=>`<div${pk(f,tip)}>${label}<b class="${cls}">${v}</b></div>`;
   return`<div class="grid gm">
-    <div class="card"><div class="bd"><div class="eqh"><div><h3>Calories trend</h3><div class="big" style="font-size:20px">${fi(st.av('kcal'))} <span class="mu" style="font-size:12px;font-weight:500">/ ${fi(settings.kcal)} target</span></div><div class="lbl" style="margin-top:4px">${rt}</div></div>
+    <div class="card"><div class="bd"><div class="eqh"><div><h3>Calories trend</h3><div class="big">${fi(st.av('kcal'))} <span class="mu" style="font-size:12px;font-weight:500">/ ${fi(settings.kcal)} target</span></div><div class="lbl" style="margin-top:4px">${rt}</div></div>
       <div class="ks">${ks('kind:bowl','Bowls',fnum(st.bowls),'','Click to show only bowls')}<div>Avg protein<b>${fi(st.av('p'))} g</b></div><div>Fiber<b class="${st.av('fib')>=28?'grn':''}">${fi(st.av('fib'))} g</b></div>${ks('fish:1','Fish meals',st.fish,st.fish?'grn':'','Salmon and sardine bowls — click to show only these')}${ks('milk:1','With milk',st.milk,'','Bowls with a glass of milk — click to show only these')}</div></div>
       ${(kc.length>1?area:(v,c,t,at)=>bars(v,{tgt:t,at}))(kc,'var(--accent)',settings.kcal,dayAt(stD.ds,kc,v=>`${fi(v)} kcal · ${res[kres(v)]}`))}</div>${F}</div>
     <div class="card"><div class="bd"><h3>Protein</h3><div class="lbl">Grams / day</div><div class="big">${fi(st.av('p'))} g</div>${bars(pr,{tgt:settings.protein,at:dayAt(stD.ds,pr,v=>`${fi(v)} g protein`)})}</div>${F}</div>
@@ -933,9 +938,9 @@ function chartsHTML(st,F,stD,stR){
     <div class="card"><div class="bd"><h3>Rotation mix</h3><div class="lbl">Bowls by protein</div><div class="big">${stR.bowls?PROT[PKEYS.slice().sort((x,y)=>stR.rot[y]-stR.rot[x])[0]].n:'—'}</div>
       ${stR.bowls?radar(PKEYS.map(p=>PROT[p].n),PKEYS.map(p=>stR.rot[p]),PKEYS.map(p=>({f:'prot:'+p,title:`${PROT[p].n}: ${pl(stR.rot[p],'bowl')}, ${pct(stR.rot[p],nb)} — click to show only these`}))):'<div class="empty">No bowls logged</div>'}
       ${stR.bowls?lr('var(--accent)','Fish',pl(stR.fish,'bowl'),pct(stR.fish,nb),'fish:1','Salmon and sardines — click to show only fish bowls')+lr('var(--border)','No fish',pl(nb-stR.fish,'bowl'),pct(nb-stR.fish,nb),'fish:0','Eggs, chicken and steak — click to show only these bowls'):''}</div>${F}</div>
-    <div class="card"><div class="bd"><h3>Omega-3 by week</h3><div class="lbl">EPA + DHA grams · dashed = ${EPA_WK} g target</div><div class="big ${st.wk.at(-1).s>=EPA_WK?'grn':''}">${fnum(r1(st.wk.at(-1).s))} g <span class="mu" style="font-size:12px;font-weight:500">this week</span></div>
+    <div class="card"><div class="bd"><h3>Omega-3 by week</h3><div class="lbl">${UI.dots(`EPA + DHA grams · dashed = ${EPA_WK} g target`)}</div><div class="big ${st.wk.at(-1).s>=EPA_WK?'grn':''}">${fnum(r1(st.wk.at(-1).s))} g <span class="mu" style="font-size:12px;font-weight:500">this week</span></div>
       ${bars(st.wk.map(w=>r1(w.s)),{labels:st.wk.map(w=>fsd(w.ws)),tgt:EPA_WK,at:i=>({title:`Week of ${fmd(st.wk[i].ws)}: ${fnum(r1(st.wk[i].s))} g · EPA + DHA, ${Math.round(st.wk[i].s/EPA_WK*100)}% of ${EPA_WK} g`})})}</div>${F}</div>
-    <div class="card"><div class="bd"><h3>Fiber</h3><div class="lbl">Grams / day · dashed = 28 g</div><div class="big">${fi(st.av('fib'))} g</div>${bars(fb,{tgt:28,at:dayAt(stD.ds,fb,v=>`${fi(v)} g fiber`)})}</div>${F}</div>
+    <div class="card"><div class="bd"><h3>Fiber</h3><div class="lbl">${UI.dots('Grams / day · dashed = 28 g')}</div><div class="big">${fi(st.av('fib'))} g</div>${bars(fb,{tgt:28,at:dayAt(stD.ds,fb,v=>`${fi(v)} g fiber`)})}</div>${F}</div>
   </div>`;
 }
 
@@ -951,10 +956,10 @@ function tableHTML(f){
   const L=F.list(f,{at:tms,cols:11,page:S.page-1,per:PER,prev:'data-act="pp"',next:'data-act="pn"',
    day:D=>{const T=D.map(m=>NM(m).t),k=T.reduce((s,t)=>s+t.kcal,0),p=T.reduce((s,t)=>s+t.p,0);return `${fi(k)} kcal · ${fi(p)} g protein`},
    row:(m,d)=>{const t=NM(m).t,P=PROT[m.protein];return`<tr><td class="mu2">${d?UI.tm(tms(m)):tf(m.time)}</td>
-    <td class="lm"><span class="nmc">${nmRing(t)}<span>${m.kind==='bowl'?`<b>Bowl</b> <span class="pill" style="color:var(--tx);border-color:color-mix(in srgb,${P.col} 55%,transparent);background:color-mix(in srgb,${P.col} 14%,transparent)">${P.n}</span>${ck(m)!=='rice'||vk(m)!=='st'?` <span class="mu">${cOf(m).s}, ${vOf(m).a[0]}</span>`:''}${(m.omit||[]).length?` <span class="mu">− ${esc(m.omit.map(k=>slotName(m,k)).join(', '))}</span>`:''}`:`<b>${esc(m.name)}</b>`}</span></span></td>
+    <td class="lm"><span class="nmc">${nmRing(t)}<span>${m.kind==='bowl'?`<b>Bowl</b> <span class="pill" style="color:var(--tx);border-color:color-mix(in srgb,${P.col} 55%,transparent);background:color-mix(in srgb,${P.col} 14%,transparent)">${P.n}</span>${ck(m)!=='rice'||vk(m)!=='st'?` <span class="mu">${cOf(m).s}, ${vOf(m).a[0]}</span>`:''}${(m.omit||[]).length?` <span class="mu om">− ${esc(m.omit.map(k=>slotName(m,k)).join(', '))}</span>`:''}`:`<b>${esc(m.name)}</b>`}</span></span></td>
     <td class="num">${m.kind==='bowl'?fnum(m.servings||1):'—'}</td><td class="num lk">${fi(t.kcal)}<span class="lu"> kcal</span></td><td class="num">${fi(t.p)} g</td><td class="num">${fi(t.c)} g</td><td class="num">${fi(t.f)} g</td><td class="num">${fi(t.fib)} g</td>
     <td class="num ${t.epa>=.5?'grn':''}">${t.epa?fi(t.epa*1000)+' mg':'—'}</td><td class="num">${m.milk?'<span class="grn">✓</span>':'—'}</td>
-    <td class="lp">${UI.segs([d?UI.tm(tms(m)):tf(m.time),`${fi(t.p)} g protein`,`${fi(t.c)} g carbs`,`${fi(t.f)} g fat`])}</td>
+    <td class="lp">${UI.segs([d?UI.tm(tms(m)):tf(m.time),`${fi(t.p)} g protein`,`${fi(t.c)} g carbs`,`${fi(t.f)} g fat`,m.kind==='bowl'&&m.omit?.length?`no ${esc(m.omit.map(k=>slotName(m,k)).join(', '))}`:''])}</td>
     <td class="la"><div class="acts"><button data-act="info" data-id="${m.id}" title="Nutrition" aria-label="Nutrition">${I.info}</button><button type="button" class="ui-lgagain" data-act="dup" data-id="${m.id}" hidden>Log again</button><button type="button" class="ui-lgdel" data-act="del" data-id="${m.id}" hidden>Delete</button><button class="ui-open" data-act="edit" data-id="${m.id}" aria-label="Edit this meal, ${tf(m.time)}"></button></div></td></tr>`}});
   S.page=L.page+1;   // the page shown (from 1), kept within the pages there are
   return`<div class="th"><h3>Log</h3><button class="btn" data-act="export">Export CSV</button></div>
@@ -1009,11 +1014,14 @@ function publish(){
 
 /* ---------- modals ---------- */
 // focus goes into the dialog (onto the same control when it redraws itself, like cook mode's + and −) and, when it
-// closes, back to what opened it, or to the same button in its place once a render has replaced it
+// closes, back to what opened it, or to the same button in its place once a render has replaced it. Every sheet is the
+// same box: another one starts at its top (it kept the last one's scroll, and Settings opened half way down after a long
+// recipe), one that redraws itself stays where it was
 let MF=null;const fsel=a=>a?.dataset?.act?`[data-act="${a.dataset.act}"]`+['id','v'].map(k=>a.dataset[k]!=null?`[data-${k}="${CSS.escape(a.dataset[k])}"]`:'').join(''):'';
-const openModal=(h,wide)=>{const a=document.activeElement,inM=$('#mbox').contains(a),k=fsel(a);
+const openModal=(h,wide)=>{const a=document.activeElement,inM=$('#mbox').contains(a),k=fsel(a),was=$('#modal').classList.contains('hidden')?null:$('#mbox h3')?.textContent;
   if(!inM&&$('#modal').classList.contains('hidden'))MF=a&&a!==document.body?{a,k,i:k?[...document.querySelectorAll(k)].indexOf(a):-1}:null;
-  $('#mbox').className='box'+(wide?' wide':'');$('#mbox').innerHTML=h;$('#mbox').setAttribute('aria-label',$('#mbox h3')?.textContent||'Dialog');$('#modal').classList.remove('hidden');
+  $('#mbox').className='box'+(wide?' wide':'');$('#mbox').innerHTML=UI.nobr(h);$('#mbox').setAttribute('aria-label',$('#mbox h3')?.textContent||'Dialog');$('#modal').classList.remove('hidden');
+  if($('#mbox h3')?.textContent!==was)$('#mbox').scrollTop=0;
   (inM&&k&&$('#mbox').querySelector(k)||$('#mbox')).focus({preventScroll:true})};
 const closeModal=()=>{const f=!$('#modal').classList.contains('hidden')&&MF;$('#modal').classList.add('hidden');$('#mbox').classList.remove('ss','ss-on');CK=null;MF=null;
   if(f)setTimeout(()=>(f.a.isConnected?f.a:f.k&&document.querySelectorAll(f.k)[f.i])?.focus({preventScroll:true}))};
@@ -1099,7 +1107,7 @@ function bowlForm(m,pre){
     <label>Time<input id="f_time" type="datetime-local" value="${toLocalInput(m.time)}"></label>
     <label>Servings eaten<input id="f_servings" type="text" inputmode="decimal" autocomplete="off" min="0.25" step="0.25" value="${m.servings}"></label>
     <label>Protein<select id="f_protein">${PKEYS.map(k=>`<option value="${k}" ${k===m.protein?'selected':''}>${PROT[k].n}</option>`).join('')}</select></label>
-    <label>Side<span class="ck" style="padding-top:8px"><label><input type="checkbox" id="f_milk" ${m.milk?'checked':''}>8 oz milk</label></span></label>
+    <label>Side<span class="ck" style="padding-top:8px"><label><input type="checkbox" id="f_milk" ${m.milk?'checked':''}><span>8 oz milk</span></label></span></label>
     <label>Carb<select id="f_carb">${opt(CARB,ck(m))}</select></label><label>Vegetables<select id="f_veg">${opt(VEG,vk(m))}</select></label>
     <label class="full">Left out this time<span class="ck">${OMIT.map(([k,l])=>`<label><input type="checkbox" class="f_omit" value="${k}" ${(m.omit||[]).includes(k)?'checked':''}><span data-slot="${k}">${l}</span></label>`).join('')}</span></label>
     <label class="full">Note<textarea id="f_note" rows="2">${esc(m.note)}</textarea></label></div>
@@ -1183,7 +1191,7 @@ const ING={rice_dry:'rice',rice_ckd:'rice',quinoa_dry:'quinoa',quinoa_ckd:'quino
 // ingredient brings most of each one it is rich in; for a food you typed in, only what it carries
 function nmapHTML(m){
   const t=nutMeal(m).t,kp=(t.p||0)*4,kc=(t.c||0)*4,kf=(t.f||0)*9,T=kp+kc+kf||1,bowl=m.kind==='bowl',sh=x=>x.replace('Vitamin ','Vit ').replace(' omega-3','');
-  const leg=`<div class="nm-leg"><span><i style="background:var(--accent)"></i>Protein <b>${fi(t.p||0)} g</b> · ${Math.round(kp/T*100)}%</span><span><i style="background:var(--info)"></i>Carbs <b>${fi(t.c||0)} g</b> · ${Math.round(kc/T*100)}%</span><span><i style="background:var(--secondary)"></i>Fat <b>${fi(t.f||0)} g</b> · ${Math.round(kf/T*100)}%</span></div>`;
+  const leg=`<div class="nm-leg"><span><i style="background:var(--accent)"></i>Protein <span><b>${fi(t.p||0)} g</b> · ${Math.round(kp/T*100)}%</span></span><span><i style="background:var(--info)"></i>Carbs <span><b>${fi(t.c||0)} g</b> · ${Math.round(kc/T*100)}%</span></span><span><i style="background:var(--secondary)"></i>Fat <span><b>${fi(t.f||0)} g</b> · ${Math.round(kf/T*100)}%</span></span></div>`;
   const top=`<div class="nm-top">${nmRing(t,128,1)}${leg}</div>`;
   if(!bowl)return top+`<dl class="nm-l"><dt>Fiber</dt><dd>${fnum(r1(t.fib||0))} g · ${Math.round((t.fib||0)/28*100)}% of a day</dd><dt>Note</dt><dd>A food you log yourself carries calories, protein, carbs, fat and fiber only, so there is no vitamin or mineral map for it.</dd></dl>`;
   const N=NUT.filter(n=>!n[4]),share=([k,,,dv])=>(t[k]||0)/dv,rich=N.filter(n=>share(n)>=.2),also=N.filter(n=>share(n)>=.1&&share(n)<.2);
@@ -1194,14 +1202,14 @@ function nmapHTML(m){
   return top+`<div class="nm-key"><span><i style="background:var(--accent)"></i>20%+ of a day</span><span><i style="background:color-mix(in srgb,var(--accent) 30%,var(--track))"></i>10–19%</span></div>
     <div class="nm-tiles">${N.map(n=>{const v=share(n);return `<div class="nm-tile${v>=.2?' nm-p':v>=.1?' nm-s':''}"><b>${Math.round(v*100)}%</b>${sh(n[1])}</div>`}).join('')}</div>
     <dl class="nm-l">${rich.length?`<dt>Rich in</dt><dd>${rich.map(n=>n[1]).join(', ')}</dd>`:''}${also.length?`<dt>Also</dt><dd>${also.map(n=>n[1]).join(', ')}</dd>`:''}
-    ${Object.keys(from).length?`<dt>From</dt><dd>${Object.entries(from).map(([b,l])=>`<b style="font-weight:600">${cap1(b)}</b>: ${l.join(', ')}`).join(' · ')}</dd>`:''}
+    ${Object.keys(from).length?`<dt>From</dt><dd>${Object.entries(from).map(([b,l])=>`<div><b style="font-weight:600">${cap1(b)}</b>: ${l.join(', ')}</div>`).join('')}</dd>`:''}
     ${t.epa?`<dt>EPA + DHA</dt><dd>${fi(t.epa*1000)} mg, the omega-3s only fish brings</dd>`:''}<dt>${na[1]}</dt><dd>${fi(t[na[0]]||0)} ${na[2]} · ${Math.round((t[na[0]]||0)/na[3]*100)}% of the daily limit</dd></dl>`;
 }
 // over the bowl form: the map of the bowl as it stands, before it is saved
 function nmapForm(){
   const d=$('#gd'),m=readBowl();if(!d)return;
   d.innerHTML=`<h3 id="gdt">${esc(PROT[m.protein].n)} bowl${m.servings!==1?` · ${fnum(m.servings)} servings`:''}</h3>${nmapHTML(m)}<div class="mact"><button type="button" class="btn pri" data-gx style="flex:1">Done</button></div>`;
-  d.onclick=e=>{if(e.target===d||e.target.closest('[data-gx]'))d.close()};d.showModal();d.querySelector('[data-gx]').focus();
+  d.onclick=e=>{if(e.target===d||e.target.closest('[data-gx]'))d.close()};UI.openAt(d);
 }
 function info(id){
   const m=meals.find(x=>x.id===id);if(!m)return;
@@ -1225,33 +1233,34 @@ function groceryText(nd,per){
     const nm=vname(V[i]),sp=spans.at(-1);if(sp&&sp.nm===nm)sp.b=i;else spans.push({nm,a:i,b:i})}
   const b=k=>Q[k]||0,raw=oz=>Math.ceil(oz/.75),lb=oz=>(oz/16).toFixed(1),dry=k=>settings.riceAs==='cooked'?b(k)/3:b(k),oz=(k,g)=>Math.ceil(b(k)*g/28.35);
   const beans=b('beans'),spin=b('spinach'),garl=b('garlic'),milk=n,day=i=>fmd(addDays(start,i));
-  const L=[`Grocery list · ${nd} day${nd>1?'s':''} · ${n} bowl${n>1?'s':''}`,
-    ...spans.length>1?['CARB & VEGETABLES (cooked fresh each day)',...spans.map(s=>`• ${day(s.a)}${s.b>s.a?'–'+day(s.b):''}: ${s.nm}`)]:[`Carb & vegetables: ${spans[0].nm}`],'',
+  const cu=v=>{const s=fq(v);return s+(/^(1|[^\d\s])$/.test(s)?' cup':' cups')},cl=Math.ceil(garl);
+  const L=[`Grocery list · ${nd} day${nd>1?'s':''} · ${n} bowl${n>1?'s':''}`,'',
+    ...spans.length>1?['Carb & vegetables (cooked fresh each day)',...spans.map(s=>`• ${day(s.a)}${s.b>s.a?'–'+day(s.b):''}: ${s.nm}`)]:[`Carb & vegetables: ${spans[0].nm}`],'',
     'Pantry',
-    b('rice')&&`• Rice: ${fq(dry('rice'))} cups dry (~${(dry('rice')/2.25).toFixed(1)} lb)`,
-    b('quinoa')&&`• Quinoa: ${fq(dry('quinoa'))} cups dry (~${(dry('quinoa')*170/453.6).toFixed(1)} lb)`,
-    `• Black beans: ${fq(beans)} cups drained → ${Math.ceil(beans/1.5)} × 15 oz can${Math.ceil(beans/1.5)>1?'s':''}`,
+    b('rice')&&`• Rice: ${cu(dry('rice'))} dry (~${(dry('rice')/2.25).toFixed(1)} lb)`,
+    b('quinoa')&&`• Quinoa: ${cu(dry('quinoa'))} dry (~${(dry('quinoa')*170/453.6).toFixed(1)} lb)`,
+    `• Black beans: ${cu(beans)} drained → ${Math.ceil(beans/1.5)} × 15 oz can${Math.ceil(beans/1.5)>1?'s':''}`,
     `• ${settings.seed==='chia'?'Chia seeds':'Ground flaxseed'}: ${fq(b('seed'))} tbsp (~${Math.round(b('seed')*(settings.seed==='chia'?12:7))} g)`,
     `• Olive oil: ${fq(b('oil'))} tsp`,`• Salt & black pepper (pantry)`,'',
     'Produce',
     `• Avocados: ${Math.ceil(b('avocado'))} — buy at mixed ripeness so they don't all ripen at once`,
-    b('sweet')&&`• Sweet potatoes: ${Math.ceil(b('sweet'))} medium (~${fq(b('sweet'))} cups cubed)`,
-    spin&&`• Spinach: ${fq(spin)} cups (~${Math.ceil(spin)} oz → ${Math.ceil(spin/5)} × 5 oz clamshell${Math.ceil(spin/5)>1?'s':''})`,
-    b('kale')&&`• Kale: ${fq(b('kale'))} cups chopped (~${oz('kale',16)} oz)`,
-    b('broccoli')&&`• Broccoli: ${fq(b('broccoli'))} cups chopped (~${oz('broccoli',91)} oz)`,
+    b('sweet')&&`• Sweet potatoes: ${Math.ceil(b('sweet'))} medium (~${cu(b('sweet'))} cubed)`,
+    spin&&`• Spinach: ${cu(spin)} (~${Math.ceil(spin)} oz → ${Math.ceil(spin/5)} × 5 oz clamshell${Math.ceil(spin/5)>1?'s':''})`,
+    b('kale')&&`• Kale: ${cu(b('kale'))} chopped (~${oz('kale',16)} oz)`,
+    b('broccoli')&&`• Broccoli: ${cu(b('broccoli'))} chopped (~${oz('broccoli',91)} oz)`,
     b('zucchini')&&`• Zucchini: ${Math.ceil(b('zucchini'))}`,
     b('tomato')&&`• Tomatoes: ${Math.ceil(b('tomato'))}`,
     b('redpep')&&`• Red bell peppers: ${Math.ceil(b('redpep'))}`,
     b('carrot')&&`• Carrots: ${Math.ceil(b('carrot'))}`,
-    b('mushroom')&&`• White mushrooms: ${fq(b('mushroom'))} cups sliced (~${oz('mushroom',70)} oz)`,
-    `• Limes: ${Math.ceil(b('lime'))}`,`• Garlic: ${Math.ceil(garl)} cloves (~${Math.max(1,Math.ceil(garl/10))} head${Math.ceil(garl/10)>1?'s':''})`,'',
+    b('mushroom')&&`• White mushrooms: ${cu(b('mushroom'))} sliced (~${oz('mushroom',70)} oz)`,
+    `• Limes: ${Math.ceil(b('lime'))}`,`• Garlic: ${cl} clove${cl>1?'s':''} (~${Math.max(1,Math.ceil(garl/10))} head${Math.ceil(garl/10)>1?'s':''})`,'',
     'Protein & dairy'].filter(x=>x!==0);
   if(pc.egg)L.push(`• Eggs: ${pc.egg*2} → ${Math.ceil(pc.egg*2/12)} dozen`);
   if(pc.salmon)L.push(`• Salmon: ${pc.salmon} meal${pc.salmon>1?'s':''} → ~${raw(pc.salmon*settings.portion)} oz raw (${lb(raw(pc.salmon*settings.portion))} lb)`);
   if(pc.sardines)L.push(`• Sardines: ${pc.sardines} × 3.75 oz can${pc.sardines>1?'s':''}`);
   if(pc.chicken)L.push(`• Chicken breast: ${pc.chicken} meal${pc.chicken>1?'s':''} → ~${raw(pc.chicken*settings.portion)} oz raw (${lb(raw(pc.chicken*settings.portion))} lb)`);
   if(pc.steak)L.push(`• Steak: ${pc.steak} meal${pc.steak>1?'s':''} → ~${raw(pc.steak*settings.portion)} oz raw (${lb(raw(pc.steak*settings.portion))} lb)`);
-  L.push(`• Milk (${settings.milk==='2'?'2%':settings.milk}): ${milk} cups → ${milk<=8?'½ gallon':`${Math.ceil(milk/8)/2} gallon${milk>16?'s':''}`}`);
+  L.push(`• Milk (${settings.milk==='2'?'2%':settings.milk}): ${cu(milk)} → ${milk<=8?'½ gallon':`${Math.ceil(milk/8)/2} gallon${milk>16?'s':''}`}`);
   L.push('','Raw weights assume ~25% cooking loss.');
   return L.join('\n');
 }
@@ -1268,10 +1277,10 @@ function dataForm(){
   <div class="ui-set">
     ${row('Calorie target','kcal a day',`<input id="s_kcal" type="number" inputmode="numeric" min="800" step="50" value="${s.kcal}" aria-label="Calorie target">`)}
     ${row('Protein target','Grams a day',`<input id="s_protein" type="number" inputmode="numeric" min="20" step="5" value="${s.protein}" aria-label="Protein target">`)}
-    ${row('Recipe grains','Rice and quinoa · the recipe as written measures them uncooked',`<select id="s_rice" aria-label="Recipe rice">${o('dry','Uncooked',s.riceAs)}${o('cooked','Cooked',s.riceAs)}</select>`)}
-    ${row('Seeds','Ground flax or chia · plant omega-3',`<select id="s_seed" aria-label="Seeds">${o('flax','Flax',s.seed)}${o('chia','Chia',s.seed)}</select>`)}
+    ${row('Recipe grains','How you measure rice and quinoa. The recipe as written has them uncooked',`<select id="s_rice" aria-label="Recipe rice">${o('dry','Uncooked',s.riceAs)}${o('cooked','Cooked',s.riceAs)}</select>`)}
+    ${row('Seeds','Ground flax or chia, for plant omega-3',`<select id="s_seed" aria-label="Seeds">${o('flax','Flax',s.seed)}${o('chia','Chia',s.seed)}</select>`)}
     ${row('Milk','The glass on the side',`<select id="s_milk" aria-label="Milk">${o('whole','Whole',s.milk)}${o('2','2%',s.milk)}${o('skim','Skim',s.milk)}</select>`)}
-    ${row('Portion','Salmon, chicken, steak · oz cooked',`<input id="s_portion" type="text" inputmode="decimal" autocomplete="off" min="2" max="12" step="0.5" value="${s.portion}" aria-label="Portion">`)}
+    ${row('Portion','Ounces of cooked salmon, chicken or steak',`<input id="s_portion" type="text" inputmode="decimal" autocomplete="off" min="2" max="12" step="0.5" value="${s.portion}" aria-label="Portion">`)}
     ${row('Fish meals target','Per week',`<input id="s_fish" type="number" inputmode="numeric" min="0" max="7" value="${s.fishTarget}" aria-label="Fish meals target">`)}
     ${UI.appearance()}
     ${row('Sync',window.ISXSync?.state==='ok'?'On · this app syncs across your devices':'Keep every app the same on all your devices','<span class="ui-set-btns"><button type="button" class="btn" data-act="sync">Sync…</button></span>')}
@@ -1323,7 +1332,7 @@ function review(day){
   const M=meals.filter(m=>dayOf(m)===day).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time)),n=M.length,tg=settings.kcal,tp=settings.protein;
   const sum=(A,k)=>A.reduce((a,m)=>a+(NM(m).t[k]||0),0),kc=sum(M,'kcal'),p=sum(M,'p'),c=sum(M,'c'),f=sum(M,'f'),fib=sum(M,'fib');
   const pl=(k,w)=>`${k} ${w}${k===1?'':'s'}`,hm=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),ds=s=>pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  const dur=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?`${h} h${m?` ${m} min`:''}`:`${m} min`},avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,an=x=>(/^(8|11|18)\b/.test(x)?'an ':'a ')+x;
+  const dur=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?`${h}h${m?` ${m}m`:''}`:`${m} min`},avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,an=x=>(/^(8|11|18)(?!\d)/.test(x)?'an ':'a ')+x;
   const sec=(h,b)=>b?`<section class="rv"><h4>${h}</h4>${b}</section>`:'',ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const B=M.filter(m=>m.kind==='bowl'),Q=M.filter(m=>m.kind!=='bowl'),nm=B.filter(m=>m.milk).length,fishB=B.filter(m=>PROT[m.protein]?.fish);
   const what=m=>m.kind==='bowl'?`Bowl · ${PROT[m.protein]?.n||'Bowl'}${m.servings>1?' ×'+m.servings:''}${m.milk?' + milk':''}`:esc(m.name||'Food');
@@ -1351,7 +1360,7 @@ function review(day){
   // the meals in order, with the running calories
   let run=0,hit=null,atHit=0;
   const rows=M.map((m,i)=>{const t=NM(m).t;run+=t.kcal||0;if(hit==null&&run>=tg*.9){hit=i;atHit=run}
-    return `<li>${hm(Date.parse(m.time))} · <b>${what(m)}</b> · ${fi(t.kcal)} kcal · ${fi(t.p)} g protein<span class="tr"><span class="ui-sr"> · </span>running ${fi(run)} kcal (${pct(run,tg)})${m.note?` · <q>${esc(m.note)}</q>`:''}</span></li>`}).join('');
+    return `<li>${UI.segs([hm(Date.parse(m.time)),...what(m).split(' · ').map(x=>`<b>${x}</b>`),`${fi(t.kcal)} kcal`,`${fi(t.p)} g protein`])}<span class="tr"><span class="ui-sr"> · </span>${UI.segs([`running ${fi(run)} kcal (${pct(run,tg)})`,m.note&&`<q>${esc(m.note)}</q>`])}</span></li>`}).join('');
   const T=M.map(m=>Date.parse(m.time)),win=n>1?(T.at(-1)-T[0])/6e4:0;
   out+=sec('How it unfolded',`<ol>${rows}</ol>`+(n>1?`<p>First meal at ${hm(T[0])}, last at ${hm(T.at(-1))}: ${an(dur(win))} eating window.${tone==='red'&&hit<n-1?` I'd reached my target by meal ${hit+1}; the ${n-1-hit===1?'meal':pl(n-1-hit,'meal')} after it added ${fi(kc-atHit)} kcal.`:''}</p>`:''));
   // what went well / what to look at
@@ -1405,9 +1414,9 @@ function review(day){
 function reviewForm(day){
   const D=rvDays();if(!D.length)return toast('No meals to review yet');
   day=D.includes(day)?day:rvDefault();const i=D.indexOf(day);
-  openModal(`<div class="rvh"><h3>Daily review · <span class="ui-nb">${pd(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span></h3>
+  openModal(`<div class="rvh"><h3>${UI.rvTitle('Daily review',day)}</h3>
     <button class="btn" data-act="rvgo" data-v="${D[i-1]||''}" ${i>0?'':'disabled'} aria-label="Previous day with meals">&lt;</button><button class="btn" data-act="rvgo" data-v="${D[i+1]||''}" ${i<D.length-1?'':'disabled'} aria-label="Next day with meals">&gt;</button></div>
-    <div id="rvb">${review(day)}</div>
+    <div id="rvb">${UI.nobr(review(day))}</div>
     <div class="mact"><button class="btn" data-act="rvcopy">Copy</button><div class="sp"></div><button class="btn pri" data-act="close">Done</button></div>`);
   $('#mbox').classList.add('rvd');$('#mbox').scrollTop=0;
 }
