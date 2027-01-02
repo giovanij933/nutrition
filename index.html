@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-A7ET+FAt34tc4yTBbPTn8m44gZudB9oEqzK6weHQKG0='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-BHSwRoeIgipHaxLNxpI6kGszBuORO2lPJyQ0gEop9G0='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -592,7 +592,7 @@ function bars(vals,{labels,tgt,at}={}){
   if(!vals.length||!Math.max(...vals))return'<div class="empty">No data in range</div>';
   const R=!labels&&vals.length>60?cols(vals.length,60):null,k=R?Math.ceil(vals.length/60):1;
   if(R)vals=R.map(([a,b])=>vals.slice(a,b).reduce((s,v)=>s+v,0)/(b-a));
-  const W=400,H=200,p=16,mx=Math.max(1,...vals,(tgt||0)*1.1),n=vals.length,slot=(W-20)/n,bw=Math.min(slot*.7,300),id='b'+uid(),Y=v=>H-p-v/mx*(H-p-12);
+  const W=400,H=200,p=labels?4:16,mx=Math.max(1,...vals,(tgt||0)*1.1),n=vals.length,slot=(W-20)/n,bw=Math.min(slot*.7,300),id='b'+uid(),Y=v=>H-p-v/mx*(H-p-12);
   const M=at?(R?R.map(([a,b],j)=>({i0:j,i1:j+1,m:at(a,b)})):cols(n,60).map(([i0,i1])=>({i0,i1,m:at(i0,i1)}))):[],mOf=i=>M.find(c=>i>=c.i0&&i<c.i1)?.m;
   const rects=vals.map((v,i)=>{const x=10+i*slot+(slot-bw)/2,y=Y(v),m=mOf(i);
     return`<rect${m&&m.off?' class="off"':''} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-p-y).toFixed(1)}" style="fill:var(--accent)"/>`}).join('');
