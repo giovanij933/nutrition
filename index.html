@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-BHSwRoeIgipHaxLNxpI6kGszBuORO2lPJyQ0gEop9G0='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vtbDO042/giDCdir93hkeyV4AKDZVdbSINpMjwkQBns=' 'sha256-9ZOJiN2Ozt8HJgKS/SJpiVXapb6vaXXdg5Gd2P88pM0='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -270,7 +270,7 @@ pre.gl{white-space:pre-wrap;font:12px/1.6 var(--f);background:var(--bg);border:1
 .box.ss .ckh h3{font-size:11px!important;font-weight:600;letter-spacing:.06em;color:var(--mu)}
 .box.ss .ckh>div{flex:1 1 100%}.box.ss .ckh .vl{margin-bottom:6px}
 .box.ss .chip{transition:background-color .18s,border-color .18s,color .18s}
-.box.ss .mact{position:sticky;bottom:0;z-index:2;margin:18px -20px 0;max-width:none;padding:22px 20px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,var(--bg) 40%)}
+.box.ss .mact{position:sticky;bottom:0;z-index:2;margin:18px -20px 0;max-width:none;padding:22px max(20px,calc(50% - 260px)) calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,var(--bg) 40%)}   /* its button as wide as the column above it (560 px) */
 .box.ss .mact .sp{display:none}.box.ss .mact .btn{flex:1;justify-content:center;padding:14px 8px}
 /* a session is a card on a tablet or a computer, and the whole screen on a phone either way up: a phone on its side
    (390 px tall) had it in a 342 px card */
@@ -312,6 +312,8 @@ h1.brand{margin:0}
    big enough for a thumb (after the rules they resize) */
 @media (pointer:coarse){.step button{width:44px;height:44px}.tmr{padding:10px 12px}:is(.ing,.ck) label{min-height:36px;align-items:center}.pday .pp::after{content:'';position:absolute;inset:-36px -7px -22px}.wl .pick{display:inline-block;padding:10px 0;margin:-10px 0;border:0;text-decoration:underline dotted var(--line2);text-underline-offset:4px}}
 .cell.on span,.cell.on small{color:var(--tx)}
+/* today: its number in the accent, and underlined once the day has a colour of its own, as in the other apps */
+.cell.now>span{color:var(--accent-text)}.cell.on.now>span{color:var(--tx);text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -620,6 +622,7 @@ const xval=k=>k==='kind'?(S.kind==='all'?null:S.kind):k==='day'?S.sel:S.x[k];
 const xon=f=>{const i=f.indexOf(':'),v=xval(f.slice(0,i));return v!=null&&String(v)===f.slice(i+1)},xoff=f=>xval(f.slice(0,f.indexOf(':')))!=null&&!xon(f);
 const pk=(f,tip)=>f?` class="pick${xon(f)?' on':''}" role="button" tabindex="0" aria-pressed="${xon(f)}" data-act="xf" data-v="${f}"${tip?` title="${esc(tip)}"`:''}`:tip?` title="${esc(tip)}"`:'';
 const lr=(col,label,v,p,f,tip)=>`<div class="lr${f?' pick'+(xon(f)?' on':''):''}"${f?` role="button" tabindex="0" aria-pressed="${xon(f)}" data-act="xf" data-v="${f}"`:''}${tip?` title="${esc(tip)}"`:''}><i class="dot" style="background:${col}"></i><span>${label}</span><b>${v}</b><em>${p??''}</em></div>`;
+const gEpa=e=>e>0&&e<.05?'under 0.1':fnum(r1(e));   // grams of EPA + DHA: a little chicken isn't 0
 const er=(col,label,val,tip='',row='')=>`<div class="er"${row?` title="${esc(row)}"`:''}><i class="dot" style="background:${col}"></i><span>${label}</span><b>${val}</b><i class="q" title="${esc(tip)}">i</i></div>`;
 const hbar=(label,txt,f,grad,tip)=>{const t=tip?` title="${esc(tip)}"`:'';return`<div class="row"${t}><span>${label}</span><span>${txt}</span></div><div class="hb"${t}><i style="width:${Math.min(1,f||0)*100}%;background:${grad}"></i></div>`};
 const fmd=s=>FMT.md.format(pd(s));
@@ -750,8 +753,8 @@ function nextMeal(at=new Date()){
     N.say=N.gap>=G?(N.foods?`${fi(N.gap)} g protein short, and none of your foods fits the ${fi(Math.max(0,cap))} kcal left. It's late for a bowl.`:`${fi(N.gap)} g protein short, and it's late for a bowl. ${howto}`)
       :`Protein's done and you're ${fi(N.left)} kcal under target. It's late for a bowl: fine to stop here.`;
   }else{
-    N.title=N.gap<G?'Protein done ✓':`${fi(N.gap)} g protein to go`;
-    N.sub=N.gap<G?`${fi(N.left)} kcal left · a snack if you're hungry`:`${N.bowls?'No room for a bowl':'Tonight\'s bowl done'} · ${nofood}`;
+    N.title=N.gap<G?'A snack, if you\'re hungry':`${fi(N.gap)} g protein to go`;
+    N.sub=N.gap<G?`${fi(N.left)} kcal left · protein done ✓`:`${N.bowls?'No room for a bowl':'Tonight\'s bowl done'} · ${nofood}`;
     N.say=N.gap<G?`Protein's done and ${fi(N.left)} kcal are left: ${N.bowls?'not enough for a bowl':'you\'ve had tonight\'s bowl'}, so a snack if you're hungry.`
       :`${fi(N.gap)} g protein to go, but ${nobowl}${N.foods?', and none of your foods fits.':'. '+howto}`;
   }
@@ -832,8 +835,8 @@ function topCards(st,F,stK){
   <div class="card"><div class="bd"><h3>Protein</h3><div class="lbl">Avg g / logged day</div><div class="big ${pr>=settings.protein?'grn':''}">${fi(pr)} g</div>
     ${tgtGauge(pr,settings.protein,0,`${fi(pr)} of ${fi(settings.protein)} g target a day (${pct(pr,settings.protein)})`)}
     ${lr('var(--border)','Bowl base',fi(st.avS('base','p'))+' g','','','Rice, beans, vegetables and seeds')}${lr('var(--border)','Rotation protein',fi(st.avS('prot','p'))+' g','','','The bowl\'s eggs, fish or meat')}${lr('var(--border)','Milk & other',fi(st.avS('milk','p')+st.avS('quick','p'))+' g','','','Milk on the side plus other foods')}</div>${F}</div>
-  <div class="card"><div class="bd"><h3>Omega-3</h3><div class="lbl">EPA + DHA, last 7 days</div><div class="big ${e>=EPA_WK?'grn':''}">${fnum(r1(e))} g</div>
-    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${fnum(r1(e))} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`,'week target')}
+  <div class="card"><div class="bd"><h3>Omega-3</h3><div class="lbl">EPA + DHA, last 7 days</div><div class="big ${e>=EPA_WK?'grn':''}">${gEpa(e)} g</div>
+    ${gauge([[Math.min(1,e/EPA_WK),'v']],Math.round(e/EPA_WK*100)+'%',`${gEpa(e)} of ${EPA_WK} g weekly target (${Math.round(e/EPA_WK*100)}%)`,'week target')}
     ${lr(st.fish7>=settings.fishTarget?'var(--g)':'var(--border)','Fish meals (7d)',`${st.fish7} / ${settings.fishTarget}`,'','fish:1','Salmon and sardine bowls — click to show only fish bowls')}${lr('var(--border)','Weekly target',EPA_WK+' g')}${lr('var(--border)','Plant ALA / day',fnum(r1(st.av('ala')))+' g')}</div>${F}</div>
   <div class="card"><div class="bd"><h3>Macro split</h3><div class="lbl">% of calories</div><div class="big">${Math.round(st.mac.p*100)} / ${Math.round(st.mac.c*100)} / ${Math.round(st.mac.f*100)}</div>
     <div style="margin-top:22px">${hbar('Protein',`${fi(pr)} g · ${pct(st.mac.p,1)}`,st.mac.p/.5,'var(--accent)',`Protein: ${fi(pr)} g × 4 = ${fi(pr*4)} kcal, ${pct(st.mac.p,1)} of calories (bar full at 50%)`)}
@@ -851,15 +854,16 @@ function weekRev(){
     const ks=Array.from({length:7},(_,i)=>W.add(ws,i)),T=M.filter(m=>ks.includes(dayOf(m)));
     if(!T.length)return {days:ks.map(k=>({k}))};
     const D={};T.forEach(m=>{const k=dayOf(m),t=NM(m).t,o=D[k]??={kc:0,p:0,n:0,fish:0};o.kc+=t.kcal||0;o.p+=t.p||0;o.n++;if(m.kind==='bowl'&&PROT[m.protein]?.fish)o.fish++});
-    // today counts once it's on target: until then it's a day still being eaten, not one under
-    const L0=Object.keys(D).sort(),L1=L0.filter(k=>k<today()||kres(D[k].kc)!=='under'),L=L1.length?L1:L0,kT=settings.kcal,pT=settings.protein,ak=avg(L.map(k=>D[k].kc)),ap=avg(L.map(k=>D[k].p)),R={ok:0,over:0,under:0};L.forEach(k=>R[kres(D[k].kc)]++);
-    const pHit=L.filter(k=>D[k].p>=pT*.9),fish=L.reduce((a,k)=>a+D[k].fish,0),over=L.filter(k=>kres(D[k].kc)==='over');
+    // today counts from 8 PM (as in its daily review), or once it's on target: until then it's a day still being eaten, not one under. L: the days to judge, none
+    // in a week that has only today so far (it read "0 on target, 1 under" and asked about the protein by breakfast)
+    const L0=Object.keys(D).sort(),L=L0.filter(k=>k<today()||new Date().getHours()>=20||kres(D[k].kc)!=='under'),LA=L.length?L:L0,kT=settings.kcal,pT=settings.protein,ak=avg(LA.map(k=>D[k].kc)),ap=avg(LA.map(k=>D[k].p)),R={ok:0,over:0,under:0};L.forEach(k=>R[kres(D[k].kc)]++);
+    const pHit=L.filter(k=>D[k].p>=pT*.9),fish=L0.reduce((a,k)=>a+D[k].fish,0),over=L.filter(k=>kres(D[k].kc)==='over');
     // the 8 weeks before: calories and protein a logged day
     const all={};M.forEach(m=>{const k=dayOf(m);if(k<ws){const t=NM(m).t,o=all[k]??={kc:0,p:0};o.kc+=t.kcal||0;o.p+=t.p||0}});
-    const wk={};Object.keys(all).forEach(k=>(wk[W.mon(k)]??=[]).push(all[k]));const pw=Object.keys(wk).sort().slice(-8),pk=avg(pw.flatMap(w=>wk[w].map(o=>o.kc))),pp=avg(pw.flatMap(w=>wk[w].map(o=>o.p)));
+    const first=M.reduce((a,m)=>{const d=dayOf(m);return !a||d<a?d:a},''),wk={};Object.keys(all).forEach(k=>(wk[W.mon(k)]??=[]).push(all[k]));const pw=W.prior(ws,first),pk=avg(pw.flatMap(w=>(wk[w]||[]).map(o=>o.kc))),pp=avg(pw.flatMap(w=>(wk[w]||[]).map(o=>o.p)));
     const days=ks.map(k=>{const o=D[k];if(!o)return {k};const r=kres(o.kc);return {k,n:`${pl(o.n,'meal')} · ${n0(o.p)} g protein${o.fish?' · fish':''}`,v:`${n0(o.kc)} kcal`,bar:Math.min(1,o.kc/(kT*1.3)),cls:r==='ok'?'pos':r==='over'?'neg':''}});
     const top={};T.forEach(m=>{const n=name(m);top[n]=(top[n]||0)+1});const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const first=M.reduce((a,m)=>{const d=dayOf(m);return !a||d<a?d:a},''),left=W.left(ws),begun=first>ws,miss=W.missed(ws,first,k=>D[k]),good=[],look=[],q=['What is my one focus for next week?'];
+    const left=W.left(ws),begun=first>ws,miss=W.missed(ws,first,k=>D[k]),good=[],look=[],q=['What is my one focus for next week?'];
     if(R.ok)good.push(`${pl(R.ok,'day')} on my calorie target.`);
     // protein goes under what went well only when the target was met on most logged days: "met on 1 day: 121 g a day
     // against 160 g" sat there while 5 of 6 days were short
@@ -874,8 +878,10 @@ function weekRev(){
     if(over.length)q.push(`What happened on ${wd(over[0])}, and what would I change?`);
     if(pHit.length<L.length)q.push(`Which meal could carry more protein ${left?'this':'next'} week?`);
     q.push('One thing to repeat next week. One thing to cut.');
-    return {week:`I logged <b>${pl(L0.length,'day')}</b>: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`,
-      context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day${left?'. So far this week':', so this week'} I ate ${ak>pk*1.05?'<b>more</b>':ak<pk*.95?'<b>less</b>':'<b>about the same</b>'}, with ${ap>pp*1.05?'<b>more</b>':ap<pp*.95?'<b>less</b>':'<b>about the same</b>'} protein.`:'',
+    const than=(v,a)=>v>a*1.05?'<b>more</b>':v<a*.95?'<b>less</b>':'<b>about the same</b>';
+    return {week:L.length?`I logged <b>${pl(L0.length,'day')}</b>${L.length<L0.length?'. Not counting today yet, I had':':'} <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b> a day against ${n0(kT)} and ${n0(pT)}. ${R.ok} on target, ${R.over} over, ${R.under} under. ${pl(fish,'fish meal')}.`
+      :`Only today so far: <b>${n0(ak)} kcal</b> and <b>${n0(ap)} g protein</b>, against ${n0(kT)} and ${n0(pT)} a day.`,
+      context:pk!=null?`${pw.length>1?`Over my last ${pw.length} weeks`:'The week before'} I averaged ${n0(pk)} kcal and ${n0(pp)} g protein a logged day${L.length?`${left?'. So far this week':', so this week'} I ate ${than(ak,pk)}, with ${than(ap,pp)} protein`:''}.`:W.begun(ws,first,pw),
       days,good,look,more:tops.length?[['What I ate most',`<p>${tops.map(([n,c])=>`${esc(n)}\u00a0<b>×${c}</b>`).join(', ')}.</p>`]]:[],questions:q};
   }});
 }
@@ -892,10 +898,10 @@ function calendarHTML(){
     let wk=0,wd=0,wf=0;
     {const d0=new Date(start);d0.setDate(start.getDate()+w*7);if(w&&d0.getMonth()!==mo)break}   // no row that's all next month
     for(let i=0;i<7;i++){
-      const d=new Date(start);d.setDate(start.getDate()+w*7+i);const k=ymd(d),v=dm[k];
+      const d=new Date(start);d.setDate(start.getDate()+w*7+i);const k=ymd(d),v=dm[k],eat=v&&k===tk&&kc(v.kcal)==='under';   // eat: today, still being eaten: not a day under yet, as in the weekly review
       if(d.getMonth()!==mo){h+='<div class="cell hatch out"></div>';continue}
-      if(v){wk+=v.kcal;wd++;wf+=v.fish;mk+=v.kcal;md++;mf+=v.fish;mb+=v.dots.length;nr[kc(v.kcal)]++}
-      h+=`<div class="cell${v?' on '+kc(v.kcal):''}${v&&cr&&kc(v.kcal)!==cr?' off':''}${k>tk?' fut':''}${S.sel===k?' sel':''}" role="button" tabindex="0" aria-pressed="${S.sel===k}" data-act="day" data-v="${k}"${v?` title="${esc(`${fmd(k)}: ${fi(v.kcal)} kcal · ${fi(v.p)} g protein — click to show this day`)}"`:''}>
+      if(v){wk+=v.kcal;wd++;wf+=v.fish;mk+=v.kcal;md++;mf+=v.fish;mb+=v.dots.length;if(!eat)nr[kc(v.kcal)]++}
+      h+=`<div class="cell${v?' on'+(eat?'':' '+kc(v.kcal)):''}${v&&cr&&kc(v.kcal)!==cr?' off':''}${k===tk?' now':''}${k>tk?' fut':''}${S.sel===k?' sel':''}" role="button" tabindex="0" aria-pressed="${S.sel===k}" data-act="day" data-v="${k}"${v?` title="${esc(`${fmd(k)}: ${fi(v.kcal)} kcal · ${fi(v.p)} g protein — click to show this day`)}"`:''}>
         <span>${d.getDate()}</span>${v?`<b>${fi(v.kcal)}</b><small>${fi(v.p)}g P</small><div class="cdots">${v.dots.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:''}</div>`;
     }
     h+=`<div class="cell wk">${wd?`<b class="${{ok:'grn',over:'red'}[kc(wk/wd)]||''}">${fi(wk/wd)}</b><small>avg<span class="cx"> · </span><span class="${wf?'grn':''}">${wf} fish</span></small>`:''}</div>`;
@@ -918,14 +924,14 @@ function coverageHTML(st){
     <h4>Minerals</h4>${grp(['k','ca','fe','mg','zn','na'])}
     <h4>Vitamins</h4>${grp(['fol','vc','vd','vk','b12'])}
     <h4>Fiber &amp; fats</h4>${grp(['fib','ala'])}
-    ${er(CV[ec],'EPA + DHA (7 days)',`${fnum(r1(e))} g · <span class="${ec}">${Math.round(e/EPA_WK*100)}%</span>`,`Target ~${EPA_WK} g/week (≈500 mg/day). Only fish provides meaningful amounts.`,`EPA + DHA: ${fnum(r1(e))} g over the last 7 days, ${Math.round(e/EPA_WK*100)}% of ${EPA_WK} g`)}
+    ${er(CV[ec],'EPA + DHA (7 days)',`${gEpa(e)} g · <span class="${ec}">${Math.round(e/EPA_WK*100)}%</span>`,`Target ~${EPA_WK} g/week (≈500 mg/day). Only fish provides meaningful amounts.`,`EPA + DHA: ${gEpa(e)} g over the last 7 days, ${Math.round(e/EPA_WK*100)}% of ${EPA_WK} g`)}
   </div></div>`;
 }
 
 // the daily charts leave out the selected day (stD), so every day stays clickable and the chosen one stays bright;
 // their big numbers follow the selection. The Rotation mix sets protein and fish, so it leaves those out (stR)
 function chartsHTML(st,F,stD,stR){
-  const rt=`${fdate(st.from)} – ${fdate(st.to)}`,kc=stD.ds.map(d=>d.t.kcal||0),pr=stD.ds.map(d=>d.t.p||0),fb=stD.ds.map(d=>d.t.fib||0);
+  const rt=st.from===st.to?fdate(st.to):`${fdate(st.from)} – ${fdate(st.to)}`,kc=stD.ds.map(d=>d.t.kcal||0),pr=stD.ds.map(d=>d.t.p||0),fb=stD.ds.map(d=>d.t.fib||0);
   const res={ok:'on target',over:'over target',under:'under target'},nb=PKEYS.reduce((a,p)=>a+stR.rot[p],0),pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   const ks=(f,label,v,cls='',tip)=>`<div${pk(f,tip)}>${label}<b class="${cls}">${v}</b></div>`;
   return`<div class="grid gm">
@@ -938,8 +944,8 @@ function chartsHTML(st,F,stD,stR){
     <div class="card"><div class="bd"><h3>Rotation mix</h3><div class="lbl">Bowls by protein</div><div class="big">${stR.bowls?PROT[PKEYS.slice().sort((x,y)=>stR.rot[y]-stR.rot[x])[0]].n:'—'}</div>
       ${stR.bowls?radar(PKEYS.map(p=>PROT[p].n),PKEYS.map(p=>stR.rot[p]),PKEYS.map(p=>({f:'prot:'+p,title:`${PROT[p].n}: ${pl(stR.rot[p],'bowl')}, ${pct(stR.rot[p],nb)} — click to show only these`}))):'<div class="empty">No bowls logged</div>'}
       ${stR.bowls?lr('var(--accent)','Fish',pl(stR.fish,'bowl'),pct(stR.fish,nb),'fish:1','Salmon and sardines — click to show only fish bowls')+lr('var(--border)','No fish',pl(nb-stR.fish,'bowl'),pct(nb-stR.fish,nb),'fish:0','Eggs, chicken and steak — click to show only these bowls'):''}</div>${F}</div>
-    <div class="card"><div class="bd"><h3>Omega-3 by week</h3><div class="lbl">${UI.dots(`EPA + DHA grams · dashed = ${EPA_WK} g target`)}</div><div class="big ${st.wk.at(-1).s>=EPA_WK?'grn':''}">${fnum(r1(st.wk.at(-1).s))} g <span class="mu" style="font-size:12px;font-weight:500">this week</span></div>
-      ${bars(st.wk.map(w=>r1(w.s)),{labels:st.wk.map(w=>fsd(w.ws)),tgt:EPA_WK,at:i=>({title:`Week of ${fmd(st.wk[i].ws)}: ${fnum(r1(st.wk[i].s))} g · EPA + DHA, ${Math.round(st.wk[i].s/EPA_WK*100)}% of ${EPA_WK} g`})})}</div>${F}</div>
+    <div class="card"><div class="bd"><h3>Omega-3 by week</h3><div class="lbl">${UI.dots(`EPA + DHA grams · dashed = ${EPA_WK} g target`)}</div><div class="big ${st.wk.at(-1).s>=EPA_WK?'grn':''}">${gEpa(st.wk.at(-1).s)} g <span class="mu" style="font-size:12px;font-weight:500">this week</span></div>
+      ${bars(st.wk.map(w=>r1(w.s)),{labels:st.wk.map(w=>fsd(w.ws)),tgt:EPA_WK,at:i=>({title:`Week of ${fmd(st.wk[i].ws)}: ${gEpa(st.wk[i].s)} g · EPA + DHA, ${Math.round(st.wk[i].s/EPA_WK*100)}% of ${EPA_WK} g`})})}</div>${F}</div>
     <div class="card"><div class="bd"><h3>Fiber</h3><div class="lbl">${UI.dots('Grams / day · dashed = 28 g')}</div><div class="big">${fi(st.av('fib'))} g</div>${bars(fb,{tgt:28,at:dayAt(stD.ds,fb,v=>`${fi(v)} g fiber`)})}</div>${F}</div>
   </div>`;
 }
@@ -1352,24 +1358,25 @@ function review(day){
   const prev=Object.keys(DT).filter(k=>k<day).sort().slice(-14),ak=avg(prev.map(k=>DT[k].kcal)),ap=avg(prev.map(k=>DT[k].p));
   const wk=Object.keys(DT).filter(k=>k>=monday(day)&&k<=day&&!(going&&k===day&&tone!=='grn')),wOk=wk.filter(k=>kcTone(DT[k].kcal)==='grn').length;
   const n7=Math.min(7,diffDays(rvDays()[0],day)+1),W7=meals.filter(m=>{const d=dayOf(m);return d<=day&&d>addDays(day,-7)}),epa=sum(W7,'epa'),f7=W7.filter(m=>m.kind==='bowl'&&PROT[m.protein]?.fish).length,ft=settings.fishTarget;
+  // "usual" takes three logged days: with one, it's the day before
   const vs=(v,a,w,u,more,less)=>Math.abs(v-a)<=a*.05?`about my usual ${w}`:`<b>${fi(Math.abs(v-a))} ${u} ${v>a?more:less}</b>${w==='protein'?' protein':''} than usual`;
-  out+=sec('In context',(prev.length?`<p>Over my previous ${pl(prev.length,'logged day')} I averaged ${fi(ak)} kcal and ${fi(ap)} g protein.${going?'':` I ate ${vs(kc,ak,'calories','kcal','more','fewer')}, with ${vs(p,ap,'protein','g','more','less')}.`}</p>`
+  out+=sec('In context',(prev.length?`<p>${prev.length===1?'The logged day before I had':`Over my previous ${prev.length} logged days I averaged`} ${fi(ak)} kcal and ${fi(ap)} g protein.${going||prev.length<3?'':` I ate ${vs(kc,ak,'calories','kcal','more','fewer')}, with ${vs(p,ap,'protein','g','more','less')}.`}</p>`
       :'<p>This is the first logged day, so there\'s nothing to compare it with yet.</p>')+
     (wk.length>1?`<p>This week since Monday: <b class="${wOk?'grn':''}">${wOk}</b> of ${pl(wk.length,'logged day')} on target.</p>`:'')+
-    `<p>${n7===1?'On this day':`In the ${n7} days to ${ds(day)}`} I had <b class="${epa>=EPA_WK?'grn':''}">${fnum(r1(epa))} g</b> of EPA + DHA against the ${EPA_WK} g weekly target (${pct(epa,EPA_WK)}), from ${f7?`<b class="${f7>=ft?'grn':''}">${pl(f7,'fish meal')}</b>`:'<b>no fish meals</b>'} against my target of ${ft}.</p>`);
+    `<p>${n7===1?'On this day':`In the ${n7} days to ${ds(day)}`} I had <b class="${epa>=EPA_WK?'grn':''}">${gEpa(epa)} g</b> of EPA + DHA against the ${EPA_WK} g weekly target (${pct(epa,EPA_WK)}), from ${f7?`<b class="${f7>=ft?'grn':''}">${pl(f7,'fish meal')}</b>`:'<b>no fish meals</b>'} against my target of ${ft}.</p>`);
   // the meals in order, with the running calories
   let run=0,hit=null,atHit=0;
   const rows=M.map((m,i)=>{const t=NM(m).t;run+=t.kcal||0;if(hit==null&&run>=tg*.9){hit=i;atHit=run}
     return `<li>${UI.segs([hm(Date.parse(m.time)),...what(m).split(' · ').map(x=>`<b>${x}</b>`),`${fi(t.kcal)} kcal`,`${fi(t.p)} g protein`])}<span class="tr"><span class="ui-sr"> · </span>${UI.segs([`running ${fi(run)} kcal (${pct(run,tg)})`,m.note&&`<q>${esc(m.note)}</q>`])}</span></li>`}).join('');
   const T=M.map(m=>Date.parse(m.time)),win=n>1?(T.at(-1)-T[0])/6e4:0;
-  out+=sec('How it unfolded',`<ol>${rows}</ol>`+(n>1?`<p>First meal at ${hm(T[0])}, last at ${hm(T.at(-1))}: ${an(dur(win))} eating window.${tone==='red'&&hit<n-1?` I'd reached my target by meal ${hit+1}; the ${n-1-hit===1?'meal':pl(n-1-hit,'meal')} after it added ${fi(kc-atHit)} kcal.`:''}</p>`:''));
+  out+=sec('How it unfolded',`<ol>${rows}</ol>`+(n>1?`<p>First meal at ${hm(T[0])}, last ${going?`so far at ${hm(T.at(-1))}`:`at ${hm(T.at(-1))}: ${an(dur(win))} eating window`}.${tone==='red'&&hit<n-1?` I'd reached my target by meal ${hit+1}; the ${n-1-hit===1?'meal':pl(n-1-hit,'meal')} after it added ${fi(kc-atHit)} kcal.`:''}</p>`:''));
   // what went well / what to look at
   const good=[],look=[],dv=k=>NUT.find(x=>x[0]===k)[3];
   if(p>=tp)good.push(`I hit my protein target: ${fi(p)} g of ${fi(tp)} g.`);
   if(tone==='grn')good.push(`Calories landed on target at ${kp}%.`);
   if(fishB.length){const e=sum(fishB,'epa');good.push(`A fish meal (${[...new Set(fishB.map(m=>PROT[m.protein].n.toLowerCase()))].join(' and ')}): about ${fi(e*1000)} mg of EPA + DHA, ${pct(e,EPA_WK)} of the week's target in one day.`)}
   if(fib>=28)good.push(`Fiber at ${fi(fib)} g, past the 28 g mark.`);
-  if(nm){const mc=M.filter(m=>m.kind==='bowl'&&m.milk).reduce((a,m)=>a+(NM(m).src.milk.ca||0),0),ca=sum(M,'ca');good.push(`Milk with ${nm===1?'a bowl':pl(nm,'bowl')} added ${fi(mc)} mg of calcium (${pct(mc,dv('ca'))} of the daily value) on its own; the whole day came to ${pct(ca,dv('ca'))}.`)}
+  if(nm){const mc=M.filter(m=>m.kind==='bowl'&&m.milk).reduce((a,m)=>a+(NM(m).src.milk.ca||0),0),ca=sum(M,'ca');good.push(`Milk with ${nm===1?'a bowl':pl(nm,'bowl')} added ${fi(mc)} mg of calcium (${pct(mc,dv('ca'))} of the daily value) on its own; ${going?`today is at ${pct(ca,dv('ca'))} so far`:`the whole day came to ${pct(ca,dv('ca'))}`}.`)}
   if(!fishB.length&&f7<ft&&sum(M,'ala')>=dv('ala'))good.push(`Fish is behind this week, but the seeds still gave me ${fnum(r1(sum(M,'ala')))} g of plant omega-3 (ALA), past the ${dv('ala')} g mark.`);
   if(tone==='red')look.push(`Calories ran <b class="red">${fi(dk)} kcal over</b> (${kp}% of target).${Q.length?` Other foods added ${fi(sum(Q,'kcal'))} of them.`:''}`);
   const short=tp-p;let fx=null;
